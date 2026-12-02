@@ -272,6 +272,14 @@
     }
     .bm-val{width:50px;text-align:right;font-size:.83rem;font-weight:900;}
 
+    .consult-card{margin:18px 0 24px;padding:20px;background:#fff;border:1px solid #fed7aa;border-radius:16px;}
+    .consult-card h2{margin:0 0 8px;font-size:1rem;color:var(--slate-700);}
+    .consult-card p{margin:0 0 14px;color:var(--slate-600);font-size:.88rem;line-height:1.6;}
+    .consult-card a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;
+      background:#9a3412;color:#fff;font-size:.88rem;font-weight:800;text-decoration:none;}
+    .consult-card a:hover,.consult-card a:focus-visible{text-decoration:underline;}
+    .consult-card a:focus-visible{outline:2px solid #9a3412;outline-offset:3px;}
+
     /* ── RESPONSIVE ─────────────────────────────── */
     @media(max-width:520px){
       .sc-card{flex-direction:column;gap:16px;align-items:flex-start;}
@@ -401,6 +409,12 @@
 
     <div class="sh au" style="animation-delay:300ms"><div class="sh-n">6</div><div class="sh-t">優先改善アドバイス</div><div class="sh-line"></div></div>
     <div class="advice-list" id="adviceList"></div>
+
+    <section class="consult-card" aria-labelledby="cost-consult-title">
+      <h2 id="cost-consult-title">どの費用から見直すか相談する</h2>
+      <p>食材費・人件費・家賃のほか、電気・通信・決済手数料もご相談いただけます。公式LINEで「経営診断を見ました」と、気になる費用をお送りください。</p>
+      <a href="https://page.line.me/701coecn">公式LINEで店舗コストを相談する</a>
+    </section>
 
     <div class="sh au" style="animation-delay:340ms"><div class="sh-n">7</div><div class="sh-t">目標値（来月に向けて）</div><div class="sh-line"></div></div>
     <div class="target-grid" id="targetGrid"></div>

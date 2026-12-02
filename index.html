@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>飲食店 経営診断ツール</title>
+  <title>飲食店の無料経営診断｜食材費・人件費・利益をチェック</title>
+  <meta name="description" content="月の売上と食材費・人件費などから、飲食店の利益と費用の割合を無料で試算。診断結果を見て、決済手数料・求人掲載費・SNS運用費の比較に進めます。">
+  <link rel="canonical" href="https://novacore-lab.github.io/restaurant-diagnosis/">
   <style>
     :root {
       --indigo-500:#f97316; --indigo-600:#ea580c; --indigo-700:#c2410c;
@@ -280,6 +282,8 @@
     .consult-card a:hover,.consult-card a:focus-visible{text-decoration:underline;}
     .consult-card a:focus-visible{outline:2px solid #9a3412;outline-offset:3px;}
     .consult-card .consult-fallback{margin-top:10px;margin-bottom:0;}
+    .consult-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:8px;list-style:none;margin:0 0 16px;}
+    .consult-guides a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--slate-200);border-radius:8px;color:#9a3412;font-size:.88rem;text-underline-offset:.2em;}
     .consult-fallback a{color:#9a3412;}
 
     /* ── RESPONSIVE ─────────────────────────────── */
@@ -413,8 +417,13 @@
     <div class="advice-list" id="adviceList"></div>
 
     <section class="consult-card" aria-labelledby="cost-consult-title">
-      <h2 id="cost-consult-title">どの費用から見直すか相談する</h2>
-      <p>食材費・人件費・家賃のほか、電気・通信・決済手数料もご相談いただけます。LINEに入る相談文を確認し、気になる費用を書き足して送信してください。</p>
+      <h2 id="cost-consult-title">気になる費用を見直す</h2>
+      <ul class="consult-guides">
+        <li><a href="https://novacore-lab.github.io/reloop-lp/store-cost.html#payment-cost">決済手数料を1年分で試算する</a></li>
+        <li><a href="https://novacore-lab.github.io/reloop-lp/recruit-cost.html#examples">求人掲載費を面接1件あたりで比べる</a></li>
+        <li><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#cost-calculator">SNSの外注費と店内の作業時間を比べる（PRを含む）</a></li>
+      </ul>
+      <p>食材費・人件費・家賃のほか、電気・通信などもご相談いただけます。LINEで気になる費用を添えてお送りください。</p>
       <a class="consult-link" id="line-cost-consult" href="https://line.me/R/oaMessage/%40701coecn/?%E7%B5%8C%E5%96%B6%E8%A8%BA%E6%96%AD%E3%82%92%E8%A6%8B%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82%E5%BA%97%E8%88%97%E3%82%B3%E3%82%B9%E3%83%88%E3%81%AE%E8%A6%8B%E7%9B%B4%E3%81%97%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E7%9B%B8%E8%AB%87%E3%81%97%E3%81%9F%E3%81%84%E3%81%A7%E3%81%99%E3%80%82">公式LINEで店舗コストを相談する</a>
       <p class="consult-fallback"><a href="https://page.line.me/701coecn">トークが開かない場合は公式LINEのプロフィールへ</a></p>
     </section>

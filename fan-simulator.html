@@ -38,9 +38,11 @@
         .next-card h2 { margin-bottom: 8px; font-size: 20px; }
         .next-card p { margin-block: 8px; line-height: 1.65; }
         .next-card ol { display: grid; gap: 8px; margin: 12px 0 16px; padding-inline-start: 1.4em; line-height: 1.65; }
-        .next-card a, .next-visit-link { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
-        .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; }
-        .next-visit-link { display: inline-block; margin-top: 10px; font-size: 14px; }
+        .next-card a, .next-visit-link, .quick-actions a { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
+        .quick-help { margin-block: 8px 14px; color: #46564e; font-size: 14px; line-height: 1.6; }
+        .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; line-height: 1.6; }
+        .quick-actions { display: flex; flex-wrap: wrap; column-gap: 20px; }
+        .next-visit-link, .quick-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
         .next-card a.trial-link {
             display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
             margin-block: 4px; padding: 9px 16px; border-radius: 8px;
@@ -240,8 +242,6 @@
         .cmp-sub { font-size: 12px; color: #888; }
         .cmp-sub b { color: #1a1a1a; }
         .compare-arrow { text-align: center; font-size: 20px; color: #ddd; }
-        .cmp-slider-area { margin-top: 10px; }
-        .cmp-slider-lbl { font-size: 10px; color: #06C755; font-weight: bold; margin-bottom: 4px; }
         .loss-box-wrap {
             background: #FFF5F5; border: 1.5px solid #FEB2B2;
             border-radius: 14px; padding: 18px;
@@ -317,33 +317,42 @@
         <div class="tag">FAN RETENTION SIMULATOR</div>
         <h1>飲食店 ファン定着シミュレーター</h1>
         <p>お店の来店人数と客単価を使い、2回目の来店率が変わったら売上の見込みがどう動くかを試算します。</p>
-        <a class="next-visit-link" href="#next-visit">再来店につなげる投稿の例へ</a>
     </header>
 
-    <!-- STEP 1 -->
-    <div class="card">
-        <div class="card-title"><span>01</span>月間 初回来店者数を入力</div>
+    <section class="card" aria-labelledby="repeat-visit-start">
+        <h2 class="card-title" id="repeat-visit-start"><span>01</span>目標の再来店率に必要な人数</h2>
         <div class="input-row">
-            <label>月間 新規来店者</label>
-            <input type="number" id="firstVisit" class="num-input w-md" value="100" min="1" max="99999" step="10">
+            <label for="firstVisit">月間の初回来店者数</label>
+            <input type="number" id="firstVisit" class="num-input w-md" value="100" min="1" max="99999" step="1">
             <span class="unit">人 / 月</span>
         </div>
-    </div>
-
-    <!-- STEP 2 -->
-    <div class="card">
-        <div class="card-title"><span>02</span>各ステップの来店率を設定</div>
-
+        <p class="quick-help">初回来店から30日以内に2回目の来店があった割合を使います。初期値は試算例です。</p>
         <div class="slider-card">
             <div class="slider-top">
-                <div class="slider-name"><span class="badge">2</span>回目 来店率</div>
+                <label class="slider-name" for="s2">現在の2回目来店率</label>
                 <div class="slider-pct color-low" id="pct2">20%</div>
             </div>
-            <div class="slider-hint">初めて来た方のうち、2回目に来店した割合。初期値は試算例です。</div>
-            <input type="range" id="s2" class="tr-low" min="0" max="60" value="20" step="1">
-            <div class="slider-scale"><span>0%</span><span>15%</span><span>30%</span><span>45%</span><span>60%</span></div>
+            <input type="range" id="s2" class="tr-low" min="0" max="100" value="20" step="1">
+            <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
             <div class="slider-result">初回 <b id="n1">100</b>人 → 2回目来店：<b id="n2">20</b>人</div>
         </div>
+        <div class="slider-card">
+            <div class="slider-top">
+                <label class="slider-name" for="s2ideal">目標の2回目来店率</label>
+                <div class="slider-pct color-high" id="quick-target-percent">40%</div>
+            </div>
+            <input type="range" id="s2ideal" class="tr-high" min="0" max="100" value="40" step="1">
+            <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        </div>
+        <p class="repeat-visit-target" id="repeat-visit-target" role="status" hidden></p>
+        <div class="quick-actions">
+            <a href="#next-visit">再来店を促す投稿の例を見る</a>
+            <a href="#detailed-forecast">売上も詳しく試算する</a>
+        </div>
+    </section>
+
+    <div class="card" id="detailed-forecast">
+        <div class="card-title"><span>02</span>3回目以降の来店率を設定</div>
 
         <div class="slider-card">
             <div class="slider-top">
@@ -478,14 +487,10 @@
             </div>
             <div class="compare-arrow">→</div>
             <div class="compare-side ideal">
-                <div class="cmp-lbl c-green">目標値（スライダーで設定）</div>
+                <div class="cmp-lbl c-green">目標（設定値）</div>
                 <div class="cmp-pct c-green" id="cmp-tgt-pct">40%</div>
                 <div class="cmp-sub">月間ファン <b id="cmp-tgt-fans">6</b>人</div>
-                <div class="cmp-slider-area">
-                    <div class="cmp-slider-lbl">目標 2回目来店率</div>
-                    <input type="range" id="s2ideal" class="tr-high" min="0" max="60" value="40" step="1">
-                    <div class="slider-scale"><span>0%</span><span>20%</span><span>40%</span><span>60%</span></div>
-                </div>
+                <a class="next-visit-link" href="#repeat-visit-start">目標値を変える</a>
             </div>
         </div>
 
@@ -515,7 +520,6 @@
 
     <section class="card next-card" id="next-visit" aria-labelledby="next-visit-title">
         <h2 id="next-visit-title">もう一度来たくなる理由を、写真1枚で伝える</h2>
-        <p class="repeat-visit-target" id="repeat-visit-target" hidden></p>
         <ol>
             <li>初めて来た方によく注文される一品を選び、写真を1枚用意します。</li>
             <li>「来週からは、いつもの［定番メニュー］に［季節の一品］を合わせてお楽しみいただけます」のように、次に来る楽しみと時期を一緒に伝えます。</li>
@@ -712,7 +716,7 @@
         document.getElementById('pct3').className='slider-pct '+cc3;
         document.getElementById('pct4').textContent=r4+'%';
         document.getElementById('pct4').className='slider-pct '+cc4;
-        setSlider(elS2, r2, 0, 60, 20, 25);
+        setSlider(elS2, r2, 0, 100, 20, 25);
         setSlider(elS3, r3, 0, 80, 20, 30);
         setSlider(elS4, r4, 0, 100, 40, 60);
         document.getElementById('freqVal').textContent=freq;
@@ -759,13 +763,13 @@
 
         // 各月に増える定着客の売上を、その期間に来店する分だけ合計する。
         const r2ideal = parseInt(elS2ideal.value);
+        document.getElementById('quick-target-percent').textContent = r2ideal + '%';
         const n4ideal = n1 * r2ideal/100 * r3/100 * r4/100;
         document.getElementById('cmp-cur-pct').textContent  = r2 + '%';
         document.getElementById('cmp-tgt-pct').textContent  = r2ideal + '%';
         document.getElementById('cmp-cur-fans').textContent = r1(n4);
         document.getElementById('cmp-tgt-fans').textContent = r1(n4ideal);
-        const ip = (r2ideal / 60 * 100).toFixed(1);
-        elS2ideal.style.background = `linear-gradient(to right, #06C755 ${ip}%, #e0e0e0 ${ip}%)`;
+        setLineSlider(elS2ideal, r2ideal, 0, 100);
 
         const fanDifference = n4ideal - n4;
         document.getElementById('risk-m-val').textContent = signedYen(fanDifference * mPer);

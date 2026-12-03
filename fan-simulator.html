@@ -40,9 +40,9 @@
         .next-card ol { display: grid; gap: 8px; margin: 12px 0 16px; padding-inline-start: 1.4em; line-height: 1.65; }
         .next-card a, .next-visit-link, .quick-actions a { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
         .quick-help { margin-block: 8px 14px; color: #46564e; font-size: 14px; line-height: 1.6; }
-        .observed-return { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #dce8e0; border-radius: 8px; }
-        .observed-return summary { color: #175442; cursor: pointer; font-weight: 700; }
-        .observed-return button { min-height: 44px; border: 0; padding: 8px 12px; border-radius: 6px; background: #175442; color: #fff; font: inherit; }
+        .inline-calculator { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #dce8e0; border-radius: 8px; }
+        .inline-calculator summary { color: #175442; cursor: pointer; font-weight: 700; }
+        .inline-calculator button { min-height: 44px; border: 0; padding: 8px 12px; border-radius: 6px; background: #175442; color: #fff; font: inherit; }
         .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; line-height: 1.6; }
         .quick-actions { display: flex; flex-wrap: wrap; column-gap: 20px; }
         .next-visit-link, .quick-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
@@ -330,7 +330,7 @@
             <span class="unit">人 / 月</span>
         </div>
         <p class="quick-help">初回来店から30日以内に2回目の来店があった割合を使います。初期値は試算例です。</p>
-        <details class="observed-return" id="observed-return" hidden>
+        <details class="inline-calculator" id="observed-return" hidden>
             <summary>実際に再来店した人数から、現在の率を出す</summary>
             <p class="quick-help">上の初回来店者数と同じお客さまの中から、30日以内にもう一度来た人数を数えます。初回来店から30日経った分を使ってください。</p>
             <form id="observed-return-form">
@@ -544,6 +544,26 @@
         <p>体験中は、お店の写真で投稿を1本作り、作成にかかった時間と公開できたかを確認します。再来店の割合は、初回来店から30日経ったお客さまの分を後日集計します。</p>
         <p>【PR】カッテニでお店の写真を使って、この告知の下書きを作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。登録前に「14日間無料」の表示と体験後の支払額をご確認ください。</p>
         <p><a class="trial-link" data-katteni-trial href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">14日間の無料体験へ（PR）</a></p>
+        <details class="inline-calculator" id="promotion-recovery" hidden>
+            <summary>月額費用をまかなうのに必要な再来店回数を試算する</summary>
+            <p>カッテニの週1プランを月払いで続ける場合は税込10,978円です。再来店1回あたりに1,500円が残るお店なら、月に8回分の追加来店でこの費用をまかなえる計算です。 <a href="https://katteni-app.com/faq">公式の料金を確認する</a></p>
+            <form id="promotion-recovery-form">
+                <div class="input-row">
+                    <label for="promotion-monthly-cost">月に追加でかかる費用</label>
+                    <input type="number" id="promotion-monthly-cost" class="num-input w-md" min="0" max="9999999" step="1" inputmode="numeric" placeholder="10978" required>
+                    <span class="unit">円</span>
+                </div>
+                <div class="input-row">
+                    <label for="promotion-visit-margin">再来店1回あたりに残る額</label>
+                    <input type="number" id="promotion-visit-margin" class="num-input w-md" min="1" max="9999999" step="1" inputmode="numeric" placeholder="1500" aria-describedby="promotion-margin-help" required>
+                    <span class="unit">円</span>
+                </div>
+                <p id="promotion-margin-help" class="quick-help">客単価から、食材費・決済手数料・店が負担する値引きなど、来店のたびに増える費用を引いた額を入れます。両方の金額で税込・税抜をそろえてください。</p>
+                <button type="submit">必要な再来店回数を計算する</button>
+                <p id="promotion-recovery-result" class="quick-help" role="status"></p>
+            </form>
+            <p class="quick-help">追加の費用を回収するための目安です。実際の来店増は、お店の記録で確かめてください。</p>
+        </details>
         <details data-katteni-browser-entry>
             <summary>SNSアプリの中で登録画面が開かないとき</summary>
             <p>SNSアプリのメニューに「ブラウザで開く」があれば選びます。見つからない場合は、紹介リンクをコピーしてSafariやChromeのアドレス欄に貼り付けます。ガイドで「このリンクから始める」を押し、カード登録の前に「14日間無料」の表示を確認してください。</p>
@@ -833,6 +853,26 @@
         observedReturnStatus.textContent = `現在の2回目来店率 約${rate}% を試算に反映しました。`;
     });
     document.getElementById('observed-return').hidden = false;
+
+    const promotionCost = document.getElementById('promotion-monthly-cost');
+    const promotionMargin = document.getElementById('promotion-visit-margin');
+    const promotionResult = document.getElementById('promotion-recovery-result');
+    [promotionCost, promotionMargin].forEach(field => {
+        field.addEventListener('input', () => { promotionResult.textContent = ''; });
+    });
+    document.getElementById('promotion-recovery-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const cost = Number(promotionCost.value);
+        const margin = Number(promotionMargin.value);
+        if (!promotionCost.value || !Number.isInteger(cost) || cost < 0 || cost > 9999999 ||
+            !Number.isInteger(margin) || margin < 1 || margin > 9999999) {
+            promotionResult.textContent = '月の追加費用は0円以上、1回あたりに残る額は1円以上の整数で入力してください。';
+            return;
+        }
+        const visits = Math.ceil(cost / margin).toLocaleString('ja-JP');
+        promotionResult.textContent = `入力した月額費用をまかなうには、月に${visits}回分の追加来店が目安です。`;
+    });
+    document.getElementById('promotion-recovery').hidden = false;
 </script>
 </body>
 </html>

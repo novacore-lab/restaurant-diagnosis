@@ -396,10 +396,10 @@
         <div class="fld">
           <label class="fld-lbl">リピーター来客数</label>
           <div class="fld-row"><input type="number" id="repeatCustomers" placeholder="自動計算" min="0"><span class="fld-unit">人</span></div>
-          <div class="fld-note">空欄のまま診断すると「来客数－新規」で自動計算します</div>
+          <div class="fld-note">同じ月の新規来客数が分かる場合は、空欄でも「来客数－新規」で計算します。内訳が分からなければ両方とも空欄で診断できます。</div>
         </div>
         <div class="fld">
-          <label class="fld-lbl">LINE / SNS 登録者数（任意）</label>
+          <label class="fld-lbl">LINE / SNS 登録者数の記録（任意）</label>
           <div class="fld-row"><input type="number" id="lineMembers" placeholder="例: 180" min="0"><span class="fld-unit">人</span></div>
         </div>
       </div>
@@ -417,6 +417,7 @@
 
     <div class="sh au" style="animation-delay:0ms"><div class="sh-n">2</div><div class="sh-t">総合スコア</div><div class="sh-line"></div></div>
     <div id="scoreCard" class="sc-card au" style="animation-delay:60ms"></div>
+    <p class="consult-guides"><a href="#cost-consult-title">決済・求人・SNSの費用を見直す（PRを含む）</a></p>
 
     <div class="sh au" style="animation-delay:120ms"><div class="sh-n">3</div><div class="sh-t">指標バランス（レーダーチャート）</div><div class="sh-line"></div></div>
     <div class="radar-card au" style="animation-delay:160ms"><div id="radarChart"></div></div>
@@ -426,6 +427,7 @@
 
     <div class="sh au" style="animation-delay:260ms"><div class="sh-n">5</div><div class="sh-t">リピーター施策ガイド</div><div class="sh-line"></div></div>
     <div id="repeaterPanel"></div>
+    <p class="consult-guides"><a href="#sns-trial-title">投稿の手間を見直したい方は、SNS投稿ツールの体験条件を見る（PR）</a></p>
 
     <div class="sh au" style="animation-delay:300ms"><div class="sh-n">6</div><div class="sh-t">優先改善アドバイス</div><div class="sh-line"></div></div>
     <div class="advice-list" id="adviceList"></div>
@@ -462,27 +464,24 @@
 
 <script>
 /* ── 自動計算 ─────────────────────────────── */
-['customers','newCustomers'].forEach(id=>{
-  document.getElementById(id).addEventListener('input',()=>{
-    const el=document.getElementById('repeatCustomers');
-    if(!el.dataset.manual){
-      const t=parseFloat(document.getElementById('customers').value)||0;
-      const n=parseFloat(document.getElementById('newCustomers').value)||0;
-      el.value=Math.max(0,t-n)||'';
-    }
-  });
-});
+function updateRepeatPlaceholder(){
+  const total = document.getElementById('customers').value;
+  const fresh = document.getElementById('newCustomers').value;
+  const known = total !== '' && fresh !== '' && Number.isSafeInteger(Number(total)) &&
+    Number.isSafeInteger(Number(fresh)) && Number(fresh) >= 0 && Number(total) >= Number(fresh);
+  document.getElementById('repeatCustomers').placeholder = known ? `自動計算：${Number(total) - Number(fresh)}` : '自動計算';
+}
+['customers','newCustomers'].forEach(id=>document.getElementById(id).addEventListener('input',updateRepeatPlaceholder));
 document.getElementById('repeatCustomers').addEventListener('input',function(){
-  this.dataset.manual=this.value?'1':'';
+  delete this.dataset.needsConfirmation;
 });
 
 /* ── デモデータ ─────────────────────────────── */
 function loadDemo(){
   const d={sales:'180',days:'24',seats:'28',food:'52',labor:'54',rent:'18',other:'14',customers:'520',newCustomers:'190',repeatCustomers:'',lineMembers:'130'};
   Object.keys(d).forEach(k=>{document.getElementById(k).value=d[k];});
-  document.getElementById('repeatCustomers').dataset.manual='';
-  const t=520,n=190;
-  document.getElementById('repeatCustomers').value=t-n;
+  delete document.getElementById('repeatCustomers').dataset.needsConfirmation;
+  updateRepeatPlaceholder();
   setTimeout(()=>diagnose(),120);
 }
 
@@ -576,7 +575,7 @@ function advCls(s){return s>=80?'good':s>=35?'warn':'';}
 
 /* ── 指標定義 ─────────────────────────────── */
 function buildMetrics(v){
-  const{sales,food,labor,rent,other,customers,newC,repeatC,days,seats}=v;
+  const{sales,food,labor,rent,other,customers,repeatC,days,seats}=v;
   const totalCost=food+labor+rent+other;
   const d=[];
   const fl=(food+labor)/sales*100;
@@ -604,7 +603,7 @@ function buildMetrics(v){
     targetLabel:'10%以上',targetVal:pr<10?10:null,
     adviceTitle:'利益率を改善しましょう',
     actions:['アップセル施策（+1品推奨・ドリンク強化）を導入する','損益分岐点を計算し必達目標を全スタッフに共有する','水道光熱費の節電施策（LED化・冷暖房管理）を実施する','固定費・変動費を分けて削減優先順位をつける']});
-  if(customers>0){
+  if(customers>0&&repeatC!==null){
     const rep=repeatC/customers*100;
     d.push({id:'repeat',label:'リピーター率',value:rep,unit:'%',min:0,max:100,lowerIsBetter:false,zones:[50,38,25],
       targetLabel:'40%以上',targetVal:rep<40?40:null,
@@ -629,14 +628,13 @@ function buildMetrics(v){
 }
 
 /* ── リピーターパネル ─────────────────────────────── */
-function repeaterHTML(rr,lineM,customers){
+function repeaterHTML(rr){
   const lv=rr>=50?'ok':rr>=25?'warn':'danger';
   const col=rr>=50?'#10b981':rr>=38?'#16a34a':rr>=25?'#d97706':'#b91c1c';
   const msg=rr>=50?'素晴らしい！固定ファンが育っています。口コミ拡散を狙いましょう。'
            :rr>=38?'良い水準です。リピーターを「伝道師」に育てるステージへ。'
            :rr>=25?'改善余地あり。初回来店後の2回目来店を促す仕掛けが最優先です。'
            :'新規客が定着していない状態。まずLINE登録導線を整えましょう。';
-  const lp=lineM&&customers?`<span style="font-size:.95rem;color:#94a3b8;margin-left:16px">LINE登録率 ${Math.round(lineM/customers*100)}%</span>`:'';
   const tactics=[
     {e:'💬',t:'LINE公式アカウント',b:'来店直後にLINE登録を促し、クーポン・新メニュー情報を定期配信。初回来店後7日以内のフォローが効果的。'},
     {e:'🎯',t:'スタンプ・ポイントカード',b:'5回来店で特典など再訪の理由を作る。デジタル版なら転記不要で来店履歴もデータ化。'},
@@ -647,7 +645,7 @@ function repeaterHTML(rr,lineM,customers){
   ];
   return`<div class="rp rp-${lv}">
     <div class="rp-hd"><div class="rp-ico">🔁</div><div><div class="rp-title">リピーター施策ガイド</div><div class="rp-sub">${msg}</div></div></div>
-    <div class="rp-rate" style="color:${col}">リピーター率 ${rr.toFixed(1)}%${lp}</div>
+    <div class="rp-rate" style="color:${col}">当月のリピーター割合 ${rr.toFixed(1)}%</div>
     <div class="rp-bar-bg"><div class="rp-bar-fill" style="width:${Math.min(rr,100)}%;background:${col}"></div></div>
     <div class="tg">${tactics.map(t=>`<div class="tc"><h4>${t.e} ${t.t}</h4><p>${t.b}</p></div>`).join('')}</div>
   </div>`;
@@ -663,15 +661,24 @@ function diagnose(){
   const rent   =parseFloat(document.getElementById('rent').value)||0;
   const other  =parseFloat(document.getElementById('other').value)||0;
   const cust   =parseFloat(document.getElementById('customers').value)||0;
-  const newC   =parseFloat(document.getElementById('newCustomers').value)||0;
-  const repRaw =parseFloat(document.getElementById('repeatCustomers').value);
-  const repeatC=isNaN(repRaw)?Math.max(0,cust-newC):repRaw;
-  const lineM  =parseFloat(document.getElementById('lineMembers').value)||0;
+  const newInput = document.getElementById('newCustomers').value;
+  const repeatField = document.getElementById('repeatCustomers');
+  const repeatInput = repeatField.value;
+  const membersInput = document.getElementById('lineMembers').value;
+  const newC = newInput === '' ? null : Number(newInput);
+  const repRaw = repeatInput === '' ? null : Number(repeatInput);
+  const lineM = membersInput === '' ? null : Number(membersInput);
+  const hasBreakdown = newC !== null || repRaw !== null;
+  const needsConfirmation = newC === null && repeatField.dataset.needsConfirmation === 'true';
+  const validBreakdown = Number.isSafeInteger(cust) && cust >= 0 &&
+    [newC, repRaw].every(count => count === null || Number.isSafeInteger(count) && count >= 0 && count <= cust) &&
+    (newC === null || repRaw === null || newC + repRaw === cust);
+  const repeatC = hasBreakdown && validBreakdown && !needsConfirmation ? (repRaw ?? cust - newC) : null;
 
   if(!sales||sales<=0){alert('月間売上を入力してください');return;}
   if(!food&&!labor){alert('食材費または人件費を入力してください');return;}
 
-  const metrics=buildMetrics({sales,days,seats,food,labor,rent,other,customers:cust,newC,repeatC});
+  const metrics=buildMetrics({sales,days,seats,food,labor,rent,other,customers:cust,repeatC});
   metrics.forEach(m=>{m.score=calcScore(m.value,m);});
 
   const tot=Math.round(metrics.reduce((s,m)=>s+m.score,0)/metrics.length);
@@ -728,9 +735,15 @@ function diagnose(){
   }).join('');
 
   /* ── REPEATER ── */
-  document.getElementById('repeaterPanel').innerHTML=cust>0
-    ?repeaterHTML(repeatC/cust*100,lineM,cust)
-    :'<p style="color:#94a3b8;font-size:.85rem;padding:12px 0">顧客情報を入力するとリピーター施策ガイドが表示されます。</p>';
+  const membersNote = Number.isSafeInteger(lineM) && lineM >= 0
+    ? `<p>LINE / SNS 登録者数の記録 ${lineM.toLocaleString('ja-JP')}人</p>` : '';
+  const repeatNote = needsConfirmation ? '保存されたリピーター人数を、当月の来店記録と照合して入力し直してください。'
+    : hasBreakdown && !validBreakdown
+    ? '来客数と新規・リピーターの内訳を、同じ月の数字で確認してください。'
+    : '当月の来客数と、新規またはリピーターの人数が分かると、リピーター割合を表示できます。';
+  document.getElementById('repeaterPanel').innerHTML = (cust>0 && repeatC!==null
+    ? repeaterHTML(repeatC/cust*100)
+    : `<p>${repeatNote}</p>`) + membersNote;
 
   /* ── ADVICE ── */
   const sorted=[...metrics].sort((a,b)=>a.score-b.score);
@@ -801,12 +814,17 @@ function diagnose(){
 const FLD=['sales','days','seats','food','labor','rent','other','customers','newCustomers','repeatCustomers','lineMembers'];
 function saveData(){
   const d={};FLD.forEach(id=>{d[id]=document.getElementById(id).value;});
+  d.repeatInputConfirmed = document.getElementById('repeatCustomers').dataset.needsConfirmation !== 'true';
   localStorage.setItem('shopDx2',JSON.stringify(d));
 }
 window.addEventListener('load',()=>{
   try{
     const d=JSON.parse(localStorage.getItem('shopDx2')||'{}');
     FLD.forEach(id=>{if(d[id])document.getElementById(id).value=d[id];});
+    if(!d.repeatInputConfirmed && !d.newCustomers && d.repeatCustomers && d.repeatCustomers === d.customers){
+      document.getElementById('repeatCustomers').dataset.needsConfirmation = 'true';
+    }
+    updateRepeatPlaceholder();
   }catch(e){}
 });
 FLD.forEach(id=>document.getElementById(id).addEventListener('change',saveData));

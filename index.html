@@ -826,15 +826,18 @@ if(consultationSource){
   consultLink.href='https://line.me/R/oaMessage/%40701coecn/?'+encodeURIComponent(message);
 }
 const snsEntries = new URLSearchParams(window.location.search).getAll('from');
-const socialSnsSources = new Map([
+const snsGuideSources = new Map([
   ['uptenpo-x', 'diagnosis-uptenpo-x'],
   ['uptenpo-threads', 'diagnosis-uptenpo-threads'],
+  ['note-reservation', 'diagnosis-note-reservation'],
+  ['note-staffing', 'diagnosis-note-staffing'],
+  ['note-opening', 'diagnosis-note-opening'],
 ]);
-const socialSnsSource = snsEntries.length === 1 ? socialSnsSources.get(snsEntries[0]) : undefined;
-if (socialSnsSource) {
+const snsGuideSource = snsEntries.length === 1 ? snsGuideSources.get(snsEntries[0]) : undefined;
+if (snsGuideSource) {
   document.querySelectorAll('a[data-sns-guide]').forEach(link => {
     const url = new URL(link.href);
-    url.searchParams.set('from', socialSnsSource);
+    url.searchParams.set('from', snsGuideSource);
     link.href = url.href;
   });
 }

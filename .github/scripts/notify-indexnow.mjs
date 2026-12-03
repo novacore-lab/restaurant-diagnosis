@@ -3,13 +3,24 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const site = new URL('https://novacore-lab.github.io/restaurant-diagnosis/');
-const publishable = new Map([
-  ['index.html', site.href],
-  ['fan-simulator.html', new URL('fan-simulator.html', site).href],
+const sites = new Map([
+  ['novacore-lab/restaurant-diagnosis', 'https://novacore-lab.github.io/restaurant-diagnosis/'],
+  ['novacore-lab/reloop-lp', 'https://novacore-lab.github.io/reloop-lp/'],
 ]);
+const siteUrl = sites.get(process.env.GITHUB_REPOSITORY);
+assert.ok(siteUrl, 'Repository does not have an IndexNow site configured');
+const site = new URL(siteUrl);
 const read = name => readFileSync(name, 'utf8');
 const normal = content => content.replaceAll('\r\n', '\n').trimEnd();
+const localSitemap = read('sitemap.xml');
+const publishable = new Map();
+for (const [, address] of localSitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)) {
+  const page = new URL(address.trim());
+  if (page.origin !== site.origin || !page.pathname.startsWith(site.pathname) || page.search || page.hash) continue;
+  const file = page.pathname.slice(site.pathname.length) || 'index.html';
+  if (/^[a-z0-9][a-z0-9-]*\.html$/.test(file)) publishable.set(file, page.href);
+}
+assert.ok(publishable.size, 'No eligible pages found in the checked-out sitemap');
 const before = process.env.BEFORE_COMMIT;
 assert.match(before ?? '', /^[a-f0-9]{40}$/);
 const changed = execFileSync('git', [
@@ -29,8 +40,6 @@ const keyLocation = new URL(proof, site).href;
 const key = read(proof).trim();
 assert.ok(key === proof.slice(0, -4), 'IndexNow ownership file does not match its filename');
 const sitemap = new URL('sitemap.xml', site).href;
-const localSitemap = read('sitemap.xml');
-for (const url of urlList) assert.ok(localSitemap.includes(`<loc>${url}</loc>`), 'Missing URL in the checked-out sitemap');
 const expected = new Map(pages.map(file => [publishable.get(file), normal(read(file))]));
 expected.set(keyLocation, key);
 expected.set(sitemap, normal(localSitemap));

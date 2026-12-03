@@ -1,0 +1,17 @@
+name: Notify IndexNow of changed pages
+description: Verify the live GitHub Pages files and notify IndexNow of changed sitemap pages.
+
+inputs:
+  before-commit:
+    description: Commit SHA before the push.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Confirm the public pages and send the notification
+      shell: bash
+      env:
+        BEFORE_COMMIT: ${{ inputs.before-commit }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: node "$ACTION_PATH/../../scripts/notify-indexnow.mjs"

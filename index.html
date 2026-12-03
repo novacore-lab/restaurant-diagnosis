@@ -289,6 +289,8 @@
     .sns-trial-actions{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;}
     .sns-trial-actions a{display:inline-flex;align-items:center;min-height:44px;color:#9a3412;font-size:.88rem;text-underline-offset:.2em;}
     .consult-fallback a{color:#9a3412;}
+    #store-analytics{margin:24px 0;color:var(--slate-700);font-size:.875rem;}
+    #store-analytics button{margin:6px 8px 0 0;padding:8px 12px;min-height:44px;font:inherit;}
 
     /* ── RESPONSIVE ─────────────────────────────── */
     @media(max-width:520px){
@@ -462,6 +464,12 @@
 
   </div>
 
+  <section id="store-analytics" hidden aria-label="アクセス計測の設定">
+    <p>許可すると、Google アナリティクスでページの閲覧とカッテニの無料体験リンクのクリックを集計します。診断の入力値はブラウザ内で処理します。</p>
+    <button type="button" data-analytics-choice="yes">計測を許可</button>
+    <button type="button" data-analytics-choice="no">計測を停止</button>
+    <p id="store-analytics-status" role="status"></p>
+  </section>
 </div>
 
 <script>
@@ -864,5 +872,6 @@ if (snsGuideSource) {
   });
 }
 </script>
+<script src="/reloop-lp/store-analytics.js?v=20261203-trial-copy" defer></script>
 </body>
 </html>

@@ -539,16 +539,16 @@
         入力値から試算した売上です。定着した月から来店が続く想定で、来店までの時間差や原価などの費用は含みません。<br>
         LTV計算式：客単価 × 月間来店頻度 × 継続月数
     </footer>
-    <section id="store-analytics" hidden aria-label="アクセス計測の設定">
-        <p>アクセス計測を許可すると、Google アナリティクスで閲覧ページと無料体験リンクのクリックを集計します。フォームの入力値はブラウザ内で処理します。</p>
+    <section id="store-analytics" data-track-trial-copy hidden aria-label="アクセス計測の設定">
+        <p>アクセス計測を許可すると、Google アナリティクスで閲覧ページと無料体験リンクのクリック・コピーを集計します。フォームの入力値はブラウザ内で処理します。</p>
         <button type="button" data-analytics-choice="yes">計測を許可</button>
         <button type="button" data-analytics-choice="no">計測を停止</button>
         <p id="store-analytics-status" role="status"></p>
     </section>
 
 </div>
-<script src="/reloop-lp/store-analytics.js" defer></script>
-<script src="/reloop-lp/katteni-browser-entry.js" defer></script>
+<script src="/reloop-lp/store-analytics.js?v=20261203-trial-copy" defer></script>
+<script src="/reloop-lp/katteni-browser-entry.js?v=20261203-trial-copy" defer></script>
 <script>
     const elFirst = document.getElementById('firstVisit');
     const elS2    = document.getElementById('s2');

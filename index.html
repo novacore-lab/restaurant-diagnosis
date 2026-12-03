@@ -821,7 +821,9 @@ window.addEventListener('load',()=>{
   try{
     const d=JSON.parse(localStorage.getItem('shopDx2')||'{}');
     FLD.forEach(id=>{if(d[id])document.getElementById(id).value=d[id];});
-    if(!d.repeatInputConfirmed && !d.newCustomers && d.repeatCustomers && d.repeatCustomers === d.customers){
+    const legacyAutoFill = d.repeatInputConfirmed === undefined && !d.newCustomers && d.repeatCustomers &&
+      Number(d.repeatCustomers) === Number(d.customers);
+    if(d.repeatInputConfirmed === false || legacyAutoFill){
       document.getElementById('repeatCustomers').dataset.needsConfirmation = 'true';
     }
     updateRepeatPlaceholder();

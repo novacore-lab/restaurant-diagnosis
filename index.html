@@ -447,9 +447,17 @@
         <p>カッテニなら、お店の写真を使って動画や投稿文を作れます。初めての方は、紹介リンクからブラウザで登録すると14日間無料です。カード登録が必要です。体験期間内に解約しない場合は、選んだプランの料金が自動で請求されます。</p>
         <p>スマホではSafariやChromeで紹介ガイドを開き、「このリンクから始める」を押してください。</p>
         <div class="sns-trial-actions">
-          <a href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a>
+          <a href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow" data-katteni-trial>カッテニの14日間無料体験へ</a>
           <a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#trial-entry-title" data-sns-guide>料金と体験の手順を見る</a>
         </div>
+        <details data-katteni-browser-entry>
+          <summary>ThreadsやXのアプリ内で登録画面が開かないとき</summary>
+          <p>アプリのメニューから「ブラウザで開く」を選ぶか、紹介リンクをコピーしてSafariやChromeに貼り付けてください。</p>
+          <button type="button" hidden>紹介リンクをコピー</button>
+          <label hidden>手動でコピーする紹介リンク <input type="text" size="22" readonly spellcheck="false"></label>
+          <p role="status"></p>
+        </details>
+        <p>カードを登録する前に、申込画面の「14日間無料」と体験後の支払額をご確認ください。</p>
       </section>
       <p>食材費・人件費・家賃のほか、電気・通信などもご相談いただけます。LINEで気になる費用を添えてお送りください。</p>
       <a class="consult-link" id="line-cost-consult" href="https://line.me/R/oaMessage/%40701coecn/?%E7%B5%8C%E5%96%B6%E8%A8%BA%E6%96%AD%E3%82%92%E8%A6%8B%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82%E5%BA%97%E8%88%97%E3%82%B3%E3%82%B9%E3%83%88%E3%81%AE%E8%A6%8B%E7%9B%B4%E3%81%97%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6%E7%9B%B8%E8%AB%87%E3%81%97%E3%81%9F%E3%81%84%E3%81%A7%E3%81%99%E3%80%82">公式LINEで店舗コストを相談する</a>
@@ -464,8 +472,8 @@
 
   </div>
 
-  <section id="store-analytics" hidden aria-label="アクセス計測の設定">
-    <p>許可すると、Google アナリティクスでページの閲覧とカッテニの無料体験リンクのクリックを集計します。診断の入力値はブラウザ内で処理します。</p>
+  <section id="store-analytics" data-track-trial-copy hidden aria-label="アクセス計測の設定">
+    <p>許可すると、Google アナリティクスでページの閲覧とカッテニの無料体験リンクのクリック・コピーを集計します。診断の入力値はブラウザ内で処理します。</p>
     <button type="button" data-analytics-choice="yes">計測を許可</button>
     <button type="button" data-analytics-choice="no">計測を停止</button>
     <p id="store-analytics-status" role="status"></p>
@@ -872,6 +880,7 @@ if (snsGuideSource) {
   });
 }
 </script>
+<script src="/reloop-lp/katteni-browser-entry.js?v=20261203-trial-copy" defer></script>
 <script src="/reloop-lp/store-analytics.js?v=20261203-social-visit" defer></script>
 </body>
 </html>

@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>飲食店 ファン定着シミュレーター</title>
+    <title>飲食店の再来店率と常連客の売上を試算｜UP TENPO</title>
+    <meta name="description" content="初回来店者数と再来店率を入力し、定着したお客さまによる月ごとの売上や、2回目来店率を変えた場合の差を試算できます。">
+    <link rel="canonical" href="https://novacore-lab.github.io/restaurant-diagnosis/fan-simulator.html">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -32,6 +34,10 @@
             letter-spacing: 0.5px; margin-bottom: 8px;
         }
         header p { font-size: 13px; color: #888; line-height: 1.8; }
+        .next-card { scroll-margin-top: 1rem; }
+        .next-card h2 { margin-bottom: 8px; font-size: 20px; }
+        .next-card p { margin-block: 8px; line-height: 1.65; }
+        .next-card a { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
 
         /* ── カード共通 ── */
         .card {
@@ -203,11 +209,6 @@
         .stable-hero .sub { font-size: 13px; color: #aaa; margin-top: 6px; }
 
         /* ── ベンチマーク ── */
-        .bench { background: #F9FBF9; border-radius: 10px; padding: 12px 16px; margin-top: 16px; }
-        .bench-title { font-size: 12px; color: #888; margin-bottom: 8px; }
-        .bench-items { display: flex; flex-wrap: wrap; gap: 14px; }
-        .bench-item { font-size: 12px; color: #666; display: flex; align-items: center; gap: 5px; }
-        .bench-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
         /* ── 損失・比較カード ── */
         .loss-card {
@@ -262,7 +263,7 @@
             border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px;
         }
         .risk-monthly-lbl { font-size: 12px; color: #E53E3E; font-weight: bold; margin-bottom: 8px; }
-        .risk-monthly-val { font-size: 52px; font-weight: 900; color: #E53E3E; line-height: 1; margin-bottom: 6px; }
+        .risk-monthly-val { font-size: clamp(26px, 7vw, 52px); font-weight: 900; color: #264536; line-height: 1.12; margin-bottom: 6px; overflow-wrap: anywhere; }
         .risk-monthly-sub { font-size: 13px; color: #888; }
 
         /* ── 累積タイムライン ── */
@@ -270,7 +271,7 @@
         .timeline-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 22px; }
         .timeline-item { border-radius: 12px; padding: 14px 8px; text-align: center; }
         .timeline-item .t-lbl { font-size: 10px; color: #aaa; margin-bottom: 6px; }
-        .timeline-item .t-val { font-size: 17px; font-weight: 900; }
+        .timeline-item .t-val { font-size: 17px; font-weight: 900; overflow-wrap: anywhere; }
         .tl-1 { background: #FFF5F5; } .tl-1 .t-val { color: #E88080; }
         .tl-2 { background: #FFE8E8; } .tl-2 .t-val { color: #E06060; }
         .tl-3 { background: #FFD5D5; } .tl-3 .t-val { color: #D84040; }
@@ -283,7 +284,7 @@
             border: 2px solid #06C755; border-radius: 14px; padding: 20px; text-align: center;
         }
         .gain-lbl { font-size: 13px; color: #06C755; font-weight: bold; margin-bottom: 8px; }
-        .gain-val { font-size: 42px; font-weight: 900; color: #06C755; line-height: 1; margin-bottom: 4px; }
+        .gain-val { font-size: clamp(23px, 6vw, 42px); font-weight: 900; color: #175442; line-height: 1.12; margin-bottom: 4px; overflow-wrap: anywhere; }
         .gain-sub { font-size: 12px; color: #888; }
 
         footer { text-align: center; padding: 20px 0 8px; font-size: 11px; color: #ccc; }
@@ -305,7 +306,7 @@
     <header>
         <div class="tag">FAN RETENTION SIMULATOR</div>
         <h1>飲食店 ファン定着シミュレーター</h1>
-        <p>初回来店から「ファン（常連客）」を育てることで<br>毎月の売上がどれだけ安定するかを可視化します</p>
+        <p>お店の来店人数と客単価を使い、2回目の来店率が変わったら売上の見込みがどう動くかを試算します。</p>
     </header>
 
     <!-- STEP 1 -->
@@ -327,7 +328,7 @@
                 <div class="slider-name"><span class="badge">2</span>回目 来店率</div>
                 <div class="slider-pct color-low" id="pct2">20%</div>
             </div>
-            <div class="slider-hint">業界平均：約20%　｜　25%以上で優良、30%以上でトップクラス</div>
+            <div class="slider-hint">初めて来た方のうち、2回目に来店した割合。初期値は試算例です。</div>
             <input type="range" id="s2" class="tr-low" min="0" max="60" value="20" step="1">
             <div class="slider-scale"><span>0%</span><span>15%</span><span>30%</span><span>45%</span><span>60%</span></div>
             <div class="slider-result">初回 <b id="n1">100</b>人 → 2回目来店：<b id="n2">20</b>人</div>
@@ -338,7 +339,7 @@
                 <div class="slider-name"><span class="badge">3</span>回目 来店率</div>
                 <div class="slider-pct color-mid" id="pct3">25%</div>
             </div>
-            <div class="slider-hint">2回目来店者のうち再来店する割合。業界平均：約20〜30%</div>
+            <div class="slider-hint">2回目に来店した方のうち、3回目に来店した割合。</div>
             <input type="range" id="s3" class="tr-mid" min="0" max="80" value="25" step="1">
             <div class="slider-scale"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div>
             <div class="slider-result">2回目 <b id="n2b">20</b>人 → 3回目来店：<b id="n3">5</b>人</div>
@@ -349,7 +350,7 @@
                 <div class="slider-name"><span class="badge">4</span>回目 来店率（定着）</div>
                 <div class="slider-pct color-high" id="pct4">60%</div>
             </div>
-            <div class="slider-hint">3回来店した方がファンになる割合。60%以上で定着が見込めます</div>
+            <div class="slider-hint">この試算では4回目の来店を定着とし、その後の売上を見積もります。</div>
             <input type="range" id="s4" class="tr-high" min="0" max="100" value="60" step="1">
             <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
             <div class="slider-result">3回目 <b id="n3b">5</b>人 → ファン（定着）：<b id="n4">3</b>人</div>
@@ -368,7 +369,7 @@
                         style="width:115px;font-size:22px;font-weight:900;background:transparent;border:none;border-bottom:2px solid #c8e6d2;border-radius:0;padding:3px 0;color:#1a1a1a;outline:none;"
                         value="2500" min="100" max="100000" step="100">
                 </div>
-                <div class="ltv-param-hint">飲食店平均：1,500〜4,000円</div>
+                <div class="ltv-param-hint">売上を来店人数で割った、お店の1人あたりの額。</div>
             </div>
             <div class="ltv-param-box">
                 <div class="ltv-param-label">ファンの月間来店頻度</div>
@@ -409,14 +410,6 @@
             <div class="mini-box">
                 <div class="mini-num" id="s-year">36</div>
                 <div class="mini-lbl">ファン 年間累計</div>
-            </div>
-        </div>
-        <div class="bench">
-            <div class="bench-title">📊 業界ベンチマーク（定着率）</div>
-            <div class="bench-items">
-                <div class="bench-item"><span class="bench-dot" style="background:#FC8181"></span>業界平均：約1〜3%</div>
-                <div class="bench-item"><span class="bench-dot" style="background:#F6AD55"></span>優良店舗：5〜10%</div>
-                <div class="bench-item"><span class="bench-dot" style="background:#06C755"></span>トップ店舗：10%以上</div>
             </div>
         </div>
     </div>
@@ -462,8 +455,8 @@
     <!-- リスク可視化 -->
     <div class="loss-card">
         <div class="risk-hero">
-            <div class="risk-hero-main">始めていないことが、最大のリスクです。</div>
-            <div class="risk-hero-sub">現状維持は「安全」ではなく、毎月損失が積み重なる「選択」です</div>
+            <div class="risk-hero-main">2回目の来店率を変えた場合の売上を比べる</div>
+            <div class="risk-hero-sub">来店人数・客単価・定着後の来店頻度をそろえて試算します。</div>
         </div>
 
         <div class="compare-wrap">
@@ -486,12 +479,12 @@
         </div>
 
         <div class="risk-monthly">
-            <div class="risk-monthly-lbl">現状を続けることで 毎月 失い続けている LTV（機会損失）</div>
+            <div class="risk-monthly-lbl">初月の定着後売上の差</div>
             <div class="risk-monthly-val" id="risk-m-val">—</div>
-            <div class="risk-monthly-sub" id="risk-m-sub">目標来店率を上回る値を設定してください</div>
+            <div class="risk-monthly-sub" id="risk-m-sub"></div>
         </div>
 
-        <div class="timeline-title">このまま放置し続けると… 累積機会損失はどんどん膨らみます</div>
+        <div class="timeline-title">各期間までに積み上がる売上の差</div>
         <div class="timeline-grid">
             <div class="timeline-item tl-1"><div class="t-lbl">3ヶ月後</div><div class="t-val" id="tl-3">—</div></div>
             <div class="timeline-item tl-2"><div class="t-lbl">6ヶ月後</div><div class="t-val" id="tl-6">—</div></div>
@@ -502,14 +495,23 @@
         <hr class="risk-divider">
 
         <div class="gain-box">
-            <div class="gain-lbl">今すぐ始めれば、年間で獲得できる LTV</div>
+            <div class="gain-lbl">比較した来店率での最初の12か月の売上</div>
             <div class="gain-val" id="gain-val">—</div>
-            <div class="gain-sub" id="gain-sub">目標来店率を達成した場合の年間 新規ファン LTV 合計</div>
+            <div class="gain-sub" id="gain-sub"></div>
         </div>
     </div>
 
+    <section class="card next-card" id="next-visit" aria-labelledby="next-visit-title">
+        <h2 id="next-visit-title">2回目に来る理由をひとつ用意する</h2>
+        <p>たとえば、好評だった定番メニューに、次に出す季節メニューを添えて紹介します。案内する日を一つ決め、初回来店から30日たったお客さまのうち、再来店した人数を見直してみてください。</p>
+        <p>【PR】カッテニでお店の写真から告知を1本作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。</p>
+        <p><a href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a></p>
+        <p><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html#post-example-title">お店の写真から告知を作る文例を見る</a></p>
+        <p><a href="./#quick-cost-title">飲食店の無料経営診断で、費用と利益を確認する</a></p>
+    </section>
+
     <footer>
-        ※ 本シミュレーターは一般的な業界データをもとにした参考値です。実際の数値は店舗・業態により異なります。<br>
+        入力値から試算した売上です。定着した月から来店が続く想定で、来店までの時間差や原価などの費用は含みません。<br>
         LTV計算式：客単価 × 月間来店頻度 × 継続月数
     </footer>
 
@@ -538,6 +540,15 @@
         return '¥' + Math.round(n).toLocaleString();
     }
     function fmtYenFull(n) { return '¥' + Math.round(n).toLocaleString(); }
+    function signedYen(n) {
+        const rounded = Math.round(n);
+        return (rounded < 0 ? '−' : rounded > 0 ? '＋' : '') + fmtYenFull(Math.abs(rounded));
+    }
+    function periodSales(newFans, monthlySpend, duration, months) {
+        let total = 0;
+        for (let month = 1; month <= months; month += 1) total += newFans * monthlySpend * Math.min(month, duration);
+        return total;
+    }
     function colorCls(v, lo, hi) { return v < lo ? 'color-low' : v < hi ? 'color-mid' : 'color-high'; }
     function trackCls(v, lo, hi) { return v < lo ? 'tr-low'    : v < hi ? 'tr-mid'    : 'tr-high'; }
 
@@ -693,12 +704,7 @@
         document.getElementById('finalPct').textContent=loyaltyPct.toFixed(1)+'%';
         document.getElementById('finalPct').className='big-pct '+colorCls(loyaltyPct,3,10);
         document.getElementById('finalSub').textContent=`${r1(n1)}人来店 → ${r1(n4)}人がファンに`;
-        let comment='';
-        if      (loyaltyPct>=10) comment='🏆 トップクラスの定着率！ファン化が加速しています';
-        else if (loyaltyPct>=5)  comment='✨ 優良店舗レベル。ファンを着実に積み上げています';
-        else if (loyaltyPct>=3)  comment='📈 業界平均並み。2回目来店率の改善が効果的です';
-        else if (loyaltyPct>0)   comment='⚠️ 初回体験・フォローアップの強化が急務です';
-        document.getElementById('finalComment').textContent=comment;
+        document.getElementById('finalComment').textContent='来店率を変えて、自店の現在値と比較できます。';
         document.getElementById('s-initial').textContent=r1(n1);
         document.getElementById('s-loyal').textContent=r1(n4);
         document.getElementById('s-year').textContent=r1(n4*12);
@@ -716,9 +722,9 @@
         document.getElementById('durLabel').textContent=dur;
         document.getElementById('stableVal').textContent=fmtYenFull(steadySales)+' / 月';
         document.getElementById('stableSub').textContent=
-            `ファン累計 ${r1(steadyFans)}人 × ¥${price.toLocaleString()} × ${freq}回/月`;
+            `来店を継続しているファン ${r1(steadyFans)}人 × ¥${price.toLocaleString()} × ${freq}回/月`;
 
-        // 損失比較
+        // 各月に増える定着客の売上を、その期間に来店する分だけ合計する。
         const r2ideal = parseInt(elS2ideal.value);
         const n4ideal = n1 * r2ideal/100 * r3/100 * r4/100;
         document.getElementById('cmp-cur-pct').textContent  = r2 + '%';
@@ -728,23 +734,16 @@
         const ip = (r2ideal / 60 * 100).toFixed(1);
         elS2ideal.style.background = `linear-gradient(to right, #06C755 ${ip}%, #e0e0e0 ${ip}%)`;
 
-        const lostM    = Math.max(n4ideal - n4, 0);
-        const lostMoLTV = lostM * ltvPer;
+        const fanDifference = n4ideal - n4;
+        document.getElementById('risk-m-val').textContent = signedYen(fanDifference * mPer);
+        document.getElementById('risk-m-sub').textContent = `1か月の新規定着客を ${r1(n4)}人から${r1(n4ideal)}人に変えた場合`;
+        for (const months of [3, 6, 12, 24]) {
+            document.getElementById(`tl-${months}`).textContent = signedYen(periodSales(fanDifference, mPer, dur, months));
+        }
 
-        document.getElementById('risk-m-val').textContent = lostMoLTV > 0 ? fmtYen(lostMoLTV) : '¥0';
-        document.getElementById('risk-m-sub').textContent = lostM > 0
-            ? `毎月 ${r1(lostM)}人 のファンを逃し続けています`
-            : '目標を現状より高く設定すると損失が表示されます';
-
-        document.getElementById('tl-3').textContent  = lostMoLTV > 0 ? fmtYen(lostMoLTV * 3)  : '—';
-        document.getElementById('tl-6').textContent  = lostMoLTV > 0 ? fmtYen(lostMoLTV * 6)  : '—';
-        document.getElementById('tl-12').textContent = lostMoLTV > 0 ? fmtYen(lostMoLTV * 12) : '—';
-        document.getElementById('tl-24').textContent = lostMoLTV > 0 ? fmtYen(lostMoLTV * 24) : '—';
-
-        const gainLTV = n4ideal * 12 * ltvPer;
-        document.getElementById('gain-val').textContent = gainLTV > 0 ? fmtYen(gainLTV) : '—';
+        document.getElementById('gain-val').textContent = fmtYenFull(periodSales(n4ideal, mPer, dur, 12));
         document.getElementById('gain-sub').textContent =
-            `目標来店率 ${r2ideal}% 達成で 年間 ${r1(n4ideal*12)}人 のファンが生まれます`;
+            `2回目来店率 ${r2ideal}%、毎月 ${r1(n4ideal)}人が定着する設定`;
     }
 
     [elFirst,elS2,elS3,elS4,elPrice,elFreq,elDur,elS2ideal].forEach(el=>el.addEventListener('input',update));

@@ -6,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const sites = new Map([
   ['novacore-lab/restaurant-diagnosis', 'https://novacore-lab.github.io/restaurant-diagnosis/'],
   ['novacore-lab/reloop-lp', 'https://novacore-lab.github.io/reloop-lp/'],
+  ['novacore-lab/tenshoku-shindan', 'https://novacore-lab.github.io/tenshoku-shindan/'],
 ]);
 const siteUrl = sites.get(process.env.GITHUB_REPOSITORY);
 assert.ok(siteUrl, 'Repository does not have an IndexNow site configured');

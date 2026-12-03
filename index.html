@@ -315,7 +315,7 @@
     <div class="hstat"><strong>8</strong>指標を同時分析</div>
     <div class="hstat"><strong>業界標準</strong>と自動比較</div>
     <div class="hstat"><strong>改善施策</strong>を自動生成</div>
-    <div class="hstat"><strong>無料</strong>・ネット不要</div>
+    <div class="hstat"><strong>無料</strong>・入力は端末内</div>
   </div>
   <svg class="hdr-wave" viewBox="0 0 1440 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M0,18 Q360,36 720,18 Q1080,0 1440,18 L1440,36 L0,36 Z" fill="#edf1f8"/>
@@ -323,6 +323,16 @@
 </header>
 
 <div class="wrap">
+
+  <section class="consult-card" aria-labelledby="quick-cost-title">
+    <h2 id="quick-cost-title">見直したい費用が決まっている方へ</h2>
+    <p>お店全体の診断は下の入力欄から。決済・求人・SNSは、数字を入力する前に個別の試算へ進めます。</p>
+    <ul class="consult-guides">
+      <li><a href="https://novacore-lab.github.io/reloop-lp/store-cost.html#payment-cost">決済手数料を1年分で試算</a></li>
+      <li><a href="https://novacore-lab.github.io/reloop-lp/recruit-cost.html#examples">求人掲載費を面接1件あたりで比較</a></li>
+      <li><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#cost-calculator" data-sns-guide>SNS運用費と作業時間を比較（PRを含む）</a></li>
+    </ul>
+  </section>
 
   <!-- ── 入力 ── -->
   <div class="sh"><div class="sh-n">1</div><div class="sh-t">今月の数字を入力してください</div><div class="sh-line"></div></div>
@@ -425,14 +435,14 @@
       <ul class="consult-guides">
         <li><a href="https://novacore-lab.github.io/reloop-lp/store-cost.html#payment-cost">決済手数料を1年分で試算する</a></li>
         <li><a href="https://novacore-lab.github.io/reloop-lp/recruit-cost.html#examples">求人掲載費を面接1件あたりで比べる</a></li>
-        <li><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#cost-calculator">SNSの外注費と店内の作業時間を比べる（PRを含む）</a></li>
+        <li><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#cost-calculator" data-sns-guide>SNSの外注費と店内の作業時間を比べる（PRを含む）</a></li>
       </ul>
       <section class="sns-trial" aria-labelledby="sns-trial-title">
         <h3 id="sns-trial-title">【PR】SNSの投稿づくりを試したい方へ</h3>
         <p>カッテニなら、お店の写真を使って動画や投稿文を作れます。初めての方は、紹介リンクからブラウザで登録すると14日間無料です。カード登録が必要です。体験期間内に解約しない場合は、選んだプランの料金が自動で請求されます。</p>
         <div class="sns-trial-actions">
           <a href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a>
-          <a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#trial-entry-title">料金と体験の手順を見る</a>
+          <a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html?from=restaurant-diagnosis#trial-entry-title" data-sns-guide>料金と体験の手順を見る</a>
         </div>
       </section>
       <p>食材費・人件費・家賃のほか、電気・通信などもご相談いただけます。LINEで気になる費用を添えてお送りください。</p>
@@ -814,6 +824,19 @@ if(consultationSource){
   const consultLink=document.getElementById('line-cost-consult');
   const message=`${consultationSource}から経営診断を見ました。店舗コストの見直しについて相談したいです。`;
   consultLink.href='https://line.me/R/oaMessage/%40701coecn/?'+encodeURIComponent(message);
+}
+const snsEntries = new URLSearchParams(window.location.search).getAll('from');
+const socialSnsSources = new Map([
+  ['uptenpo-x', 'diagnosis-uptenpo-x'],
+  ['uptenpo-threads', 'diagnosis-uptenpo-threads'],
+]);
+const socialSnsSource = snsEntries.length === 1 ? socialSnsSources.get(snsEntries[0]) : undefined;
+if (socialSnsSource) {
+  document.querySelectorAll('a[data-sns-guide]').forEach(link => {
+    const url = new URL(link.href);
+    url.searchParams.set('from', socialSnsSource);
+    link.href = url.href;
+  });
 }
 </script>
 </body>

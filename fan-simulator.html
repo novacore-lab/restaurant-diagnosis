@@ -39,6 +39,7 @@
         .next-card p { margin-block: 8px; line-height: 1.65; }
         .next-card ol { display: grid; gap: 8px; margin: 12px 0 16px; padding-inline-start: 1.4em; line-height: 1.65; }
         .next-card a, .next-visit-link { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
+        .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; }
         .next-visit-link { display: inline-block; margin-top: 10px; font-size: 14px; }
         .next-card a.trial-link {
             display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
@@ -514,11 +515,13 @@
 
     <section class="card next-card" id="next-visit" aria-labelledby="next-visit-title">
         <h2 id="next-visit-title">もう一度来たくなる理由を、写真1枚で伝える</h2>
+        <p class="repeat-visit-target" id="repeat-visit-target" hidden></p>
         <ol>
             <li>初めて来た方によく注文される一品を選び、写真を1枚用意します。</li>
             <li>「来週からは、いつもの［定番メニュー］に［季節の一品］を合わせてお楽しみいただけます」のように、次に来る楽しみと時期を一緒に伝えます。</li>
-            <li>案内の前後で初めて来たお客さまを分け、再来店が追える範囲で「初回来店から30日以内に戻った割合」を比べます。20人中5人が戻った場合は25%です。</li>
+            <li>案内の前後で初めて来たお客さまを分け、各グループで「初回来店から30日以内に戻った割合」を記録します。20人中5人が戻った場合は25%です。30日経過後に同じ条件で比較できます。</li>
         </ol>
+        <p>体験中は、お店の写真で投稿を1本作り、作成にかかった時間と公開できたかを確認します。再来店の割合は、初回来店から30日経ったお客さまの分を後日集計します。</p>
         <p>【PR】カッテニでお店の写真を使って、この告知の下書きを作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。登録前に「14日間無料」の表示と体験後の支払額をご確認ください。</p>
         <p><a class="trial-link" data-katteni-trial href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">14日間の無料体験へ（PR）</a></p>
         <p><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html#post-example-title">お店の写真から告知を作る文例を見る</a> · <a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html#plans">体験後の料金を見る</a></p>
@@ -766,6 +769,14 @@
         document.getElementById('gain-val').textContent = fmtYenFull(periodSales(n4ideal, mPer, dur, 12));
         document.getElementById('gain-sub').textContent =
             `2回目来店率 ${r2ideal}%、毎月 ${r1(n4ideal)}人が定着する設定`;
+
+        const repeatVisitTarget = document.getElementById('repeat-visit-target');
+        const currentReturning = Math.round(n2);
+        const targetReturning = Math.ceil(n1 * r2ideal / 100);
+        repeatVisitTarget.hidden = n1 === 0;
+        repeatVisitTarget.textContent = n1 > 0
+            ? `初来店 ${n1}人のうち、現在の設定では約${currentReturning}人が再来店。目標の${r2ideal}%には、2回目に来る方が${targetReturning}人以上必要です。`
+            : '';
     }
 
     [elFirst,elS2,elS3,elS4,elPrice,elFreq,elDur,elS2ideal].forEach(el=>el.addEventListener('input',update));

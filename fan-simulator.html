@@ -37,7 +37,14 @@
         .next-card { scroll-margin-top: 1rem; }
         .next-card h2 { margin-bottom: 8px; font-size: 20px; }
         .next-card p { margin-block: 8px; line-height: 1.65; }
-        .next-card a { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
+        .next-card ol { display: grid; gap: 8px; margin: 12px 0 16px; padding-inline-start: 1.4em; line-height: 1.65; }
+        .next-card a, .next-visit-link { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
+        .next-visit-link { display: inline-block; margin-top: 10px; font-size: 14px; }
+        .next-card a.trial-link {
+            display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+            margin-block: 4px; padding: 9px 16px; border-radius: 8px;
+            background: #175442; color: #fff; font-weight: bold;
+        }
 
         /* ── カード共通 ── */
         .card {
@@ -307,6 +314,7 @@
         <div class="tag">FAN RETENTION SIMULATOR</div>
         <h1>飲食店 ファン定着シミュレーター</h1>
         <p>お店の来店人数と客単価を使い、2回目の来店率が変わったら売上の見込みがどう動くかを試算します。</p>
+        <a class="next-visit-link" href="#next-visit">再来店につなげる投稿の例へ</a>
     </header>
 
     <!-- STEP 1 -->
@@ -499,14 +507,19 @@
             <div class="gain-val" id="gain-val">—</div>
             <div class="gain-sub" id="gain-sub"></div>
         </div>
+        <a class="next-visit-link" href="#next-visit">試算の次に、再来店を促す投稿を1本作る</a>
     </div>
 
     <section class="card next-card" id="next-visit" aria-labelledby="next-visit-title">
-        <h2 id="next-visit-title">2回目に来る理由をひとつ用意する</h2>
-        <p>たとえば、好評だった定番メニューに、次に出す季節メニューを添えて紹介します。案内する日を一つ決め、初回来店から30日たったお客さまのうち、再来店した人数を見直してみてください。</p>
-        <p>【PR】カッテニでお店の写真から告知を1本作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。</p>
-        <p><a href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a></p>
-        <p><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html#post-example-title">お店の写真から告知を作る文例を見る</a></p>
+        <h2 id="next-visit-title">もう一度来たくなる理由を、写真1枚で伝える</h2>
+        <ol>
+            <li>初めて来た方によく注文される一品を選び、写真を1枚用意します。</li>
+            <li>「来週からは、いつもの［定番メニュー］に［季節の一品］を合わせてお楽しみいただけます」のように、次に来る楽しみと時期を一緒に伝えます。</li>
+            <li>案内の前後で初めて来たお客さまを分け、再来店が追える範囲で「初回来店から30日以内に戻った割合」を比べます。20人中5人が戻った場合は25%です。</li>
+        </ol>
+        <p>【PR】カッテニでお店の写真を使って、この告知の下書きを作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。登録前に「14日間無料」の表示と体験後の支払額をご確認ください。</p>
+        <p><a class="trial-link" href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">14日間の無料体験へ（PR）</a></p>
+        <p><a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html#post-example-title">お店の写真から告知を作る文例を見る</a> · <a href="https://novacore-lab.github.io/reloop-lp/sns-cost.html#plans">体験後の料金を見る</a></p>
         <p><a href="./#quick-cost-title">飲食店の無料経営診断で、費用と利益を確認する</a></p>
     </section>
 

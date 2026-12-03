@@ -543,7 +543,7 @@
         </ol>
         <p>体験中は、お店の写真で投稿を1本作り、作成にかかった時間と公開できたかを確認します。再来店の割合は、初回来店から30日経ったお客さまの分を後日集計します。</p>
         <p>【PR】カッテニでお店の写真を使って、この告知の下書きを作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。登録前に「14日間無料」の表示と体験後の支払額をご確認ください。</p>
-        <p><a class="trial-link" data-katteni-trial href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">14日間の無料体験へ（PR）</a></p>
+        <p><a class="trial-link" id="retention-trial-before" data-katteni-trial href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">14日間の無料体験へ（PR）</a></p>
         <details class="inline-calculator" id="promotion-recovery" hidden>
             <summary>月額費用をまかなうのに必要な再来店回数を試算する</summary>
             <p>カッテニの週1プランを月払いで続ける場合は税込10,978円です。再来店1回あたりに1,500円が残るお店なら、月に8回分の追加来店でこの費用をまかなえる計算です。 <a href="https://katteni-app.com/faq">公式の料金を確認する</a></p>
@@ -563,6 +563,11 @@
                 <p id="promotion-recovery-result" class="quick-help" role="status"></p>
             </form>
             <p class="quick-help">追加の費用を回収するための目安です。実際の来店増は、お店の記録で確かめてください。</p>
+            <div id="promotion-trial" hidden>
+                <p>月額費用をかけるか迷う場合は、カッテニの体験中に写真から告知を1本作り、作業時間を測ってみてください。</p>
+                <p class="quick-help">初回のブラウザ登録が対象です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。</p>
+                <p><a class="trial-link" id="retention-trial-after" href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ（PR）</a></p>
+            </div>
         </details>
         <details data-katteni-browser-entry>
             <summary>SNSアプリの中で登録画面が開かないとき</summary>
@@ -579,15 +584,15 @@
         入力値から試算した売上です。定着した月から来店が続く想定で、来店までの時間差や原価などの費用は含みません。<br>
         LTV計算式：客単価 × 月間来店頻度 × 継続月数
     </footer>
-    <section id="store-analytics" data-track-trial-copy hidden aria-label="アクセス計測の設定">
-        <p>アクセス計測を許可すると、Google アナリティクスで閲覧ページと無料体験リンクのクリック・コピーを集計します。フォームの入力値はブラウザ内で処理します。</p>
+    <section id="store-analytics" data-track-trial-copy data-track-promotion-estimate hidden aria-label="アクセス計測の設定">
+        <p>アクセス計測を許可すると、Google アナリティクスで閲覧ページ、試算の実行、無料体験リンクのクリック・コピーを集計します。フォームの入力値はブラウザ内で処理します。</p>
         <button type="button" data-analytics-choice="yes">計測を許可</button>
         <button type="button" data-analytics-choice="no">計測を停止</button>
         <p id="store-analytics-status" role="status"></p>
     </section>
 
 </div>
-<script src="/reloop-lp/store-analytics.js?v=20261203-social-visit" defer></script>
+<script src="/reloop-lp/store-analytics.js?v=20261204-promotion-estimate" defer></script>
 <script src="/reloop-lp/katteni-browser-entry.js?v=20261203-trial-copy" defer></script>
 <script>
     const elFirst = document.getElementById('firstVisit');
@@ -857,8 +862,12 @@
     const promotionCost = document.getElementById('promotion-monthly-cost');
     const promotionMargin = document.getElementById('promotion-visit-margin');
     const promotionResult = document.getElementById('promotion-recovery-result');
+    const promotionTrial = document.getElementById('promotion-trial');
     [promotionCost, promotionMargin].forEach(field => {
-        field.addEventListener('input', () => { promotionResult.textContent = ''; });
+        field.addEventListener('input', () => {
+            promotionResult.textContent = '';
+            promotionTrial.hidden = true;
+        });
     });
     document.getElementById('promotion-recovery-form').addEventListener('submit', event => {
         event.preventDefault();
@@ -867,10 +876,13 @@
         if (!promotionCost.value || !Number.isInteger(cost) || cost < 0 || cost > 9999999 ||
             !Number.isInteger(margin) || margin < 1 || margin > 9999999) {
             promotionResult.textContent = '月の追加費用は0円以上、1回あたりに残る額は1円以上の整数で入力してください。';
+            promotionTrial.hidden = true;
             return;
         }
         const visits = Math.ceil(cost / margin).toLocaleString('ja-JP');
         promotionResult.textContent = `入力した月額費用をまかなうには、月に${visits}回分の追加来店が目安です。`;
+        promotionTrial.hidden = cost === 0;
+        document.dispatchEvent(new Event('promotion-estimate-ready'));
     });
     document.getElementById('promotion-recovery').hidden = false;
 </script>

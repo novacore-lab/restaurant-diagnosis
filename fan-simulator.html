@@ -830,7 +830,7 @@
         const rate = r1(returned / first * 100);
         elS2.value = String(rate);
         update();
-        observedReturnStatus.textContent = `現在の2回目来店率 ${rate}% を試算に反映しました。`;
+        observedReturnStatus.textContent = `現在の2回目来店率 約${rate}% を試算に反映しました。`;
     });
     document.getElementById('observed-return').hidden = false;
 </script>

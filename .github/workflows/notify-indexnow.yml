@@ -1,0 +1,26 @@
+name: Notify IndexNow of restaurant site updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - fan-simulator.html
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.repository == 'novacore-lab/restaurant-diagnosis' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm public pages and submit changed URLs
+        env:
+          BEFORE_COMMIT: ${{ github.event.before }}
+        run: node .github/scripts/notify-indexnow.mjs

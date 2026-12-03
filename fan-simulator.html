@@ -40,6 +40,9 @@
         .next-card ol { display: grid; gap: 8px; margin: 12px 0 16px; padding-inline-start: 1.4em; line-height: 1.65; }
         .next-card a, .next-visit-link, .quick-actions a { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
         .quick-help { margin-block: 8px 14px; color: #46564e; font-size: 14px; line-height: 1.6; }
+        .observed-return { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #dce8e0; border-radius: 8px; }
+        .observed-return summary { color: #175442; cursor: pointer; font-weight: 700; }
+        .observed-return button { min-height: 44px; border: 0; padding: 8px 12px; border-radius: 6px; background: #175442; color: #fff; font: inherit; }
         .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; line-height: 1.6; }
         .quick-actions { display: flex; flex-wrap: wrap; column-gap: 20px; }
         .next-visit-link, .quick-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
@@ -327,12 +330,25 @@
             <span class="unit">人 / 月</span>
         </div>
         <p class="quick-help">初回来店から30日以内に2回目の来店があった割合を使います。初期値は試算例です。</p>
+        <details class="observed-return" id="observed-return" hidden>
+            <summary>実際に再来店した人数から、現在の率を出す</summary>
+            <p class="quick-help">上の初回来店者数と同じお客さまの中から、30日以内にもう一度来た人数を数えます。初回来店から30日経った分を使ってください。</p>
+            <form id="observed-return-form">
+                <div class="input-row">
+                    <label for="observed-return-count">30日以内に再来店した人数</label>
+                    <input type="number" id="observed-return-count" class="num-input w-md" min="0" max="99999" step="1" required>
+                    <span class="unit">人</span>
+                </div>
+                <button type="submit">現在の2回目来店率に反映</button>
+                <p id="observed-return-status" class="quick-help" role="status"></p>
+            </form>
+        </details>
         <div class="slider-card">
             <div class="slider-top">
                 <label class="slider-name" for="s2">現在の2回目来店率</label>
                 <div class="slider-pct color-low" id="pct2">20%</div>
             </div>
-            <input type="range" id="s2" class="tr-low" min="0" max="100" value="20" step="1">
+            <input type="range" id="s2" class="tr-low" min="0" max="100" value="20" step="0.1">
             <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
             <div class="slider-result">初回 <b id="n1">100</b>人 → 2回目来店：<b id="n2">20</b>人</div>
         </div>
@@ -699,7 +715,7 @@
 
     function update() {
         const n0    = Math.max(parseInt(elFirst.value)||0, 0);
-        const r2    = parseInt(elS2.value);
+        const r2    = Number(elS2.value);
         const r3    = parseInt(elS3.value);
         const r4    = parseInt(elS4.value);
         const price = Math.max(parseInt(elPrice.value)||0, 0);
@@ -793,6 +809,30 @@
 
     [elFirst,elS2,elS3,elS4,elPrice,elFreq,elDur,elS2ideal].forEach(el=>el.addEventListener('input',update));
     update();
+    const observedReturnForm = document.getElementById('observed-return-form');
+    const observedReturnCount = document.getElementById('observed-return-count');
+    const observedReturnStatus = document.getElementById('observed-return-status');
+    [elFirst, elS2, observedReturnCount].forEach(field => {
+        field.addEventListener('input', () => { observedReturnStatus.textContent = ''; });
+    });
+    observedReturnForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const first = Number(elFirst.value);
+        const returned = Number(observedReturnCount.value);
+        if (!Number.isInteger(first) || first < 1 || first > 99999) {
+            observedReturnStatus.textContent = '先に、上の初回来店者数を1〜99,999人で入力してください。';
+            return;
+        }
+        if (observedReturnCount.value === '' || !Number.isInteger(returned) || returned < 0 || returned > first) {
+            observedReturnStatus.textContent = '再来店した人数は、0人から初回来店者数までの範囲で入力してください。';
+            return;
+        }
+        const rate = r1(returned / first * 100);
+        elS2.value = String(rate);
+        update();
+        observedReturnStatus.textContent = `現在の2回目来店率 ${rate}% を試算に反映しました。`;
+    });
+    document.getElementById('observed-return').hidden = false;
 </script>
 </body>
 </html>

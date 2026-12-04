@@ -46,11 +46,14 @@
         .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; line-height: 1.6; }
         .quick-actions { display: flex; flex-wrap: wrap; column-gap: 20px; }
         .next-visit-link, .quick-actions a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
-        .next-card a.trial-link {
+        .trial-link {
             display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
             margin-block: 4px; padding: 9px 16px; border-radius: 8px;
             background: #175442; color: #fff; font-weight: bold;
         }
+        .next-card a.trial-link { color: #fff; }
+        .target-trial { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dce8e0; }
+        .target-trial .quick-help { margin: 0 0 6px; }
 
         /* ── カード共通 ── */
         .card {
@@ -365,6 +368,10 @@
             <a href="#next-visit">再来店を促す投稿の例を見る</a>
             <a href="#detailed-forecast">売上も詳しく試算する</a>
         </div>
+        <aside class="target-trial" aria-label="カッテニの無料体験">
+            <p class="quick-help">【PR】お店の写真で、次の来店を促す告知を1本試せます。初めての方は紹介リンクからブラウザで登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。</p>
+            <a class="trial-link" id="retention-target-trial" href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a>
+        </aside>
     </section>
 
     <div class="card" id="detailed-forecast">
@@ -593,7 +600,7 @@
     </section>
 
 </div>
-<script src="/reloop-lp/store-analytics.js?v=20261204-promotion-estimate" defer></script>
+<script src="/reloop-lp/store-analytics.js?v=20261204-retention-target" defer></script>
 <script src="/reloop-lp/katteni-browser-entry.js?v=20261203-trial-copy" defer></script>
 <script>
     const elFirst = document.getElementById('firstVisit');

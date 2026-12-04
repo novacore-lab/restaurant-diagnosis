@@ -311,11 +311,15 @@
         @media (max-width: 600px) {
             header h1 { font-size: 21px; }
             .big-pct { font-size: 60px; }
-            .ltv-hero .num { font-size: 46px; }
+            .ltv-hero .num { min-width: 0; overflow-wrap: anywhere; font-size: clamp(28px, 7vw, 46px); }
             .stable-hero .val { font-size: 34px; }
-            .ltv-row, .mini-grid { grid-template-columns: 1fr 1fr; }
+            .ltv-row, .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ltv-box .val { overflow-wrap: anywhere; }
             .ltv-params { grid-template-columns: 1fr; }
             .funnel-row, .funnel-conn { grid-template-columns: 80px 1fr 70px; }
+            .compare-wrap { grid-template-columns: minmax(0, 1fr) 1em minmax(0, 1fr); gap: 7px; }
+            .compare-side { padding: 12px 7px; overflow-wrap: anywhere; }
+            .cmp-pct { font-size: clamp(23px, 6vw, 36px); }
         }
     </style>
 </head>

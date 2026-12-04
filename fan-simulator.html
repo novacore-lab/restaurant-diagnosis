@@ -323,7 +323,7 @@
         <div class="tag">FAN RETENTION SIMULATOR</div>
         <h1>飲食店 ファン定着シミュレーター</h1>
         <p>お店の来店人数と客単価を使い、2回目の来店率が変わったら売上の見込みがどう動くかを試算します。</p>
-        <a class="next-visit-link" href="#customer-value">客単価・来店回数から、常連1人の売上を試算する</a>
+        <a class="next-visit-link" href="#customer-value" data-store-customer-value>客単価・来店回数から、常連1人の売上を試算する</a>
     </header>
 
     <section class="card" aria-labelledby="repeat-visit-start">
@@ -598,14 +598,14 @@
         LTV計算式：客単価 × 月間来店頻度 × 継続月数
     </footer>
     <section id="store-analytics" data-track-trial-copy data-track-promotion-estimate hidden aria-label="アクセス計測の設定">
-        <p>アクセス計測を許可すると、Google アナリティクスで閲覧ページ、試算の実行、無料体験リンクのクリック・コピーを集計します。フォームの入力値はブラウザ内で処理します。</p>
+        <p>アクセス計測を許可すると、Google アナリティクスで閲覧ページ、試算欄への移動、試算の実行、無料体験リンクのクリック・コピーを集計します。フォームの入力値はブラウザ内で処理します。</p>
         <button type="button" data-analytics-choice="yes">計測を許可</button>
         <button type="button" data-analytics-choice="no">計測を停止</button>
         <p id="store-analytics-status" role="status"></p>
     </section>
 
 </div>
-<script src="/reloop-lp/store-analytics.js?v=20261204-retention-target" defer></script>
+<script src="/reloop-lp/store-analytics.js?v=20261204-customer-value" defer></script>
 <script src="/reloop-lp/katteni-browser-entry.js?v=20261203-trial-copy" defer></script>
 <script>
     const elFirst = document.getElementById('firstVisit');

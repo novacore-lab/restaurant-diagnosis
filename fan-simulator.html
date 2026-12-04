@@ -9,39 +9,73 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        :root {
+            color-scheme: light;
+            --ink: #172e28;
+            --muted: #4e665d;
+            --brand: #185442;
+            --brand-deep: #12392e;
+            --line: #d8e2da;
+            --paper: #f5f5ee;
+        }
         body {
-            font-family: 'Hiragino Kaku Gothic ProN', 'メイリオ', 'Yu Gothic', sans-serif;
-            background: #F2F7F4;
+            font-family: system-ui, 'Hiragino Sans', 'Yu Gothic', 'メイリオ', sans-serif;
+            background: var(--paper);
             min-height: 100vh;
-            color: #1a1a1a;
-            padding: 16px 16px 48px;
+            color: var(--ink);
+            padding: 0 20px 48px;
+            line-height: 1.6;
         }
-        .container { max-width: 880px; margin: 0 auto; }
+        .container { max-width: 960px; margin: 0 auto; }
+        :where(a, button, input, summary):focus-visible { outline: 3px solid #176b55; outline-offset: 4px; }
+        [id] { scroll-margin-top: 14px; }
+        .visually-hidden {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+        }
 
-        /* ── ヘッダー ── */
         header {
-            text-align: center;
-            padding: 36px 0 28px;
+            padding: 18px 0 22px;
         }
-        header .tag {
-            display: inline-block;
-            font-size: 11px; font-weight: bold; letter-spacing: 2px;
-            color: #fff; background: #06C755;
-            border-radius: 20px; padding: 4px 14px; margin-bottom: 14px;
+        .masthead {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 0 3px 16px; color: var(--brand); font-size: .8rem;
+        }
+        .masthead strong { font-size: 1.0625rem; font-weight: 850; letter-spacing: .12em; }
+        .hero {
+            display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(24px, 4vw, 54px);
+            padding: clamp(24px, 5vw, 50px); border-radius: 22px;
+            background: var(--brand-deep); color: #fffdf1;
         }
         header h1 {
-            font-size: 26px; font-weight: 900; color: #06C755;
-            letter-spacing: 0.5px; margin-bottom: 8px;
+            font-size: clamp(30px, 4vw, 44px); font-weight: 800;
+            line-height: 1.24; letter-spacing: -.035em; text-wrap: balance;
         }
-        header p { font-size: 13px; color: #888; line-height: 1.8; }
+        header p { margin-top: 13px; font-size: .9375rem; color: #d8e8d5; }
+        .hero-nav { display: grid; gap: 9px; }
+        .hero-nav a {
+            display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px;
+            min-height: 62px; border: 1px solid #9bbba8; border-radius: 11px;
+            padding: 9px 13px; background: #eaf4dc; color: var(--brand-deep); text-decoration: none;
+        }
+        .hero-nav a + a { color: #fffdf1; background: #ffffff0b; border-color: #739487; }
+        .hero-nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
+        .hero-nav a:focus-visible { outline-color: #f3e9a4; }
+        .hero-nav small { grid-column: 1; font-size: .8125rem; }
+        .hero-nav strong { grid-column: 1; font-size: .975rem; }
+        .hero-nav .arrow { grid-column: 2; grid-row: 1 / span 2; font-size: 1.25rem; }
         .next-card { scroll-margin-top: 1rem; }
-        .next-card h2 { margin-bottom: 8px; font-size: 20px; }
+        .next-card h2 { margin-bottom: 8px; font-size: clamp(21px, 3vw, 28px); line-height: 1.3; }
         .next-card p { margin-block: 8px; line-height: 1.65; }
         .next-card ol { display: grid; gap: 8px; margin: 12px 0 16px; padding-inline-start: 1.4em; line-height: 1.65; }
+        .next-card li strong { display: block; }
+        .next-card li::marker { color: var(--brand); font-weight: 750; }
+        .next-card blockquote { padding: 10px 12px; margin-block: 5px 8px; border-inline-start: 3px solid #75a38c; background: #f4f7ef; }
         .next-card a, .next-visit-link, .quick-actions a { color: #175442; text-decoration-thickness: .1em; text-underline-offset: .2em; }
         .quick-help { margin-block: 8px 14px; color: #46564e; font-size: 14px; line-height: 1.6; }
         .inline-calculator { margin: 0 0 14px; padding: 10px 12px; border: 1px solid #dce8e0; border-radius: 8px; }
-        .inline-calculator summary { color: #175442; cursor: pointer; font-weight: 700; }
+        .inline-calculator summary { color: #175442; cursor: pointer; font-weight: 700; min-height: 44px; padding-block: 9px; }
+        .inline-calculator:not([open]) { padding-block: 0; }
         .inline-calculator button { min-height: 44px; border: 0; padding: 8px 12px; border-radius: 6px; background: #175442; color: #fff; font: inherit; }
         .repeat-visit-target { background: #eef8f2; padding: 12px 14px; border-radius: 8px; color: #175442; line-height: 1.6; }
         .quick-actions { display: flex; flex-wrap: wrap; column-gap: 20px; }
@@ -49,67 +83,72 @@
         .trial-link {
             display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
             margin-block: 4px; padding: 9px 16px; border-radius: 8px;
-            background: #175442; color: #fff; font-weight: bold;
+            background: var(--brand); color: #fff; font-weight: 750; text-decoration: none;
         }
+        .trial-link:hover { background: var(--brand-deep); text-decoration: underline; }
         .next-card a.trial-link { color: #fff; }
-        .target-trial { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dce8e0; }
+        .target-trial { margin-top: 14px; padding: 16px; background: #f4f5eb; border: 1px solid #e0e6d7; border-radius: 12px; }
         .target-trial .quick-help { margin: 0 0 6px; }
-        .customer-value-trial h3 { margin-bottom: 4px; font-size: 16px; color: #175442; }
+        .customer-value-trial h3 { margin-bottom: 5px; font-size: 1.0625rem; color: var(--brand); }
+        .customer-value-trial .trial-terms { color: var(--muted); font-size: .8125rem; margin: 6px 0 8px; }
         .customer-value-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
         .customer-value-actions .trial-link { text-align: center; }
 
         /* ── カード共通 ── */
         .card {
             background: #fff;
-            border-radius: 16px;
-            padding: 22px 24px;
-            margin-bottom: 14px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: clamp(17px, 3.6vw, 32px);
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px #12392e09;
         }
         .card-title {
-            font-size: 11px; font-weight: bold; letter-spacing: 2px;
-            color: #aaa; text-transform: uppercase; margin-bottom: 16px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .card-title span {
-            background: #06C755; color: #fff;
-            border-radius: 5px; padding: 2px 8px;
-            font-size: 11px; font-weight: 900; letter-spacing: 0;
+            font-size: clamp(21px, 3vw, 28px); font-weight: 800; line-height: 1.3;
+            color: var(--ink); margin-bottom: 12px; letter-spacing: -.025em;
         }
 
         /* ── 入力 ── */
         .input-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .input-row label { font-size: 15px; font-weight: bold; color: #333; }
+        .field-with-unit { display: inline-flex; min-width: 0; align-items: center; gap: 8px; }
         .num-input {
-            padding: 8px 12px;
-            font-size: 26px; font-weight: 900; text-align: center;
-            background: #F2F7F4;
-            border: 2px solid #c8e6d2;
-            border-radius: 10px; color: #1a1a1a; outline: none;
+            min-height: 46px; padding: 5px 10px;
+            font-family: inherit; font-size: 1.25rem; font-weight: 750; line-height: 1.2;
+            text-align: start; font-variant-numeric: tabular-nums;
+            background: #fff; border: 1px solid #839b90;
+            border-radius: 8px; color: var(--ink);
             transition: border-color 0.2s;
         }
-        .num-input:focus { border-color: #06C755; }
-        .num-input.w-md { width: 130px; }
-        .unit { font-size: 14px; color: #888; }
+        .num-input:focus { border-color: var(--brand); }
+        .num-input[aria-invalid="true"] { border-color: #a43535; }
+        .num-input.w-md { width: 112px; max-width: 100%; }
+        .unit { font-size: 14px; color: var(--muted); white-space: nowrap; }
 
         /* ── LTVパラメーター ── */
-        .ltv-params { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+        .ltv-params { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
         .ltv-param-box {
-            background: #F2F7F4;
-            border: 1.5px solid #c8e6d2;
-            border-radius: 14px; padding: 16px;
+            background: #f6f9f5; border: 1px solid var(--line);
+            border-radius: 12px; padding: 12px 14px;
         }
-        .ltv-param-label { font-size: 12px; color: #06C755; margin-bottom: 8px; font-weight: bold; }
-        .ltv-param-val { font-size: 26px; font-weight: 900; color: #1a1a1a; display: flex; align-items: baseline; gap: 4px; }
-        .ltv-param-val .small { font-size: 13px; color: #888; }
-        .ltv-param-hint { font-size: 11px; color: #aaa; margin-top: 6px; }
+        .ltv-param-label { display: block; color: var(--ink); font-size: .875rem; font-weight: 700; }
+        .ltv-param-val { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand); white-space: nowrap; }
+        .ltv-param-val .small { font-size: .8125rem; color: var(--muted); font-weight: 500; margin-left: 3px; }
+        .ltv-param-box .field-with-unit { margin-top: 6px; }
+        .range-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .customer-result { background: #e9f1df; padding: 13px 15px; border-radius: 12px; margin-top: 14px; color: var(--brand-deep); }
+        .customer-result-header { font-size: .875rem; font-weight: 750; margin-bottom: 9px; }
+        .customer-figures { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+        .customer-figure { min-width: 0; background: #fff; border: 1px solid #d7e3d2; border-radius: 9px; padding: 8px 10px; }
+        .customer-figure dt { font-size: .8125rem; color: var(--muted); }
+        .customer-figure dd { font-size: clamp(19px, 3.5vw, 34px); font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .customer-figure dd small { font-size: .8125rem; margin-left: 3px; }
+        .customer-price-error { color: #8f2929; font-size: .875rem; margin-top: 6px; }
+        .customer-price-error:empty { display: none; }
 
         /* ── スライダーカード ── */
-        .slider-card {
-            background: #F9FBF9;
-            border: 1.5px solid #e8f3ec;
-            border-radius: 12px; padding: 16px 18px; margin-bottom: 10px;
-        }
+        .slider-card { background: #f6f9f5; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+        .rate-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 12px 0; }
         .slider-top {
             display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;
         }
@@ -117,36 +156,19 @@
             font-size: 14px; font-weight: bold; color: #333;
             display: flex; align-items: center; gap: 8px;
         }
-        .badge {
-            width: 24px; height: 24px; border-radius: 50%;
-            background: #06C755; color: #fff;
-            font-size: 12px; font-weight: 900;
-            display: inline-flex; align-items: center; justify-content: center;
-        }
         .slider-pct { font-size: 32px; font-weight: 900; line-height: 1; transition: color 0.3s; }
-        .color-low  { color: #E53E3E; }
-        .color-mid  { color: #D69E2E; }
-        .color-high { color: #06C755; }
+        .color-low  { color: #9d3636; }
+        .color-mid  { color: #805417; }
+        .color-high { color: var(--brand); }
 
-        .slider-hint { font-size: 11px; color: #bbb; margin-bottom: 8px; }
+        .slider-hint { font-size: .8125rem; color: var(--muted); }
 
         input[type="range"] {
-            -webkit-appearance: none; appearance: none;
-            width: 100%; height: 7px; border-radius: 4px; outline: none; cursor: pointer;
+            display: block; width: 100%; height: 44px; margin: 0;
+            accent-color: var(--brand); cursor: pointer;
         }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px; height: 20px; border-radius: 50%;
-            background: #fff; border: 3px solid #06C755;
-            box-shadow: 0 2px 6px rgba(6,199,85,0.3); cursor: pointer;
-        }
-        .tr-low  { background: linear-gradient(to right, #FC8181 var(--p,0%), #e0e0e0 var(--p,0%)); }
-        .tr-mid  { background: linear-gradient(to right, #F6AD55 var(--p,0%), #e0e0e0 var(--p,0%)); }
-        .tr-high { background: linear-gradient(to right, #06C755 var(--p,0%), #e0e0e0 var(--p,0%)); }
-        .tr-line { background: linear-gradient(to right, #06C755 var(--p,0%), #e0e0e0 var(--p,0%)); }
-
-        .slider-scale { display: flex; justify-content: space-between; font-size: 10px; color: #ccc; margin-top: 3px; }
-        .slider-result { font-size: 13px; color: #888; margin-top: 8px; }
+        .slider-scale { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); }
+        .slider-result { font-size: .8125rem; color: var(--muted); margin-top: 4px; }
         .slider-result b { color: #1a1a1a; font-size: 15px; }
 
         /* ── ファネル ── */
@@ -155,7 +177,7 @@
             display: grid; grid-template-columns: 110px 1fr 90px;
             align-items: center; gap: 10px; min-height: 52px;
         }
-        .funnel-lbl { font-size: 12px; color: #aaa; text-align: right; }
+        .funnel-lbl { font-size: .8125rem; color: var(--muted); text-align: right; }
         .funnel-bar-cell { display: flex; align-items: center; }
         .funnel-bar {
             height: 42px; border-radius: 8px;
@@ -164,58 +186,59 @@
             transition: width 0.45s cubic-bezier(0.25,0.8,0.25,1);
             min-width: 4px; white-space: nowrap; overflow: hidden;
         }
-        .funnel-count { font-size: 15px; font-weight: bold; }
+        .funnel-count { font-size: .9375rem; font-weight: 750; color: var(--ink); }
         .funnel-conn { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; padding: 2px 0; }
+        .funnel-conn p { grid-column: 2; font-size: .75rem; color: var(--muted); }
 
         /* ── 定着率カード ── */
         .loyalty-card {
             background: #fff;
-            border: 2px solid #06C755;
+            border: 1px solid var(--line);
             border-radius: 18px; padding: 28px 24px;
             text-align: center; margin-bottom: 14px;
-            box-shadow: 0 4px 20px rgba(6,199,85,0.12);
+            box-shadow: 0 2px 6px #12392e09;
         }
-        .sec-label { font-size: 13px; color: #888; margin-bottom: 8px; }
+        .sec-label { font-size: .875rem; color: var(--muted); margin-bottom: 8px; }
         .big-pct {
             font-size: 80px; font-weight: 900; line-height: 1;
             margin-bottom: 6px; transition: color 0.4s;
         }
-        .loyalty-sub { font-size: 14px; color: #888; }
+        .loyalty-sub { font-size: 14px; color: var(--muted); }
         .loyalty-comment { font-size: 14px; margin-top: 6px; min-height: 22px; color: #555; }
 
         .mini-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 20px; }
         .mini-box { background: #F2F7F4; border-radius: 12px; padding: 12px 8px; }
         .mini-num { font-size: 24px; font-weight: 900; color: #1a1a1a; }
-        .mini-lbl { font-size: 11px; color: #aaa; margin-top: 3px; }
+        .mini-lbl { font-size: .8125rem; color: var(--muted); margin-top: 3px; }
 
         /* ── LTV カード ── */
         .ltv-card {
             background: #fff;
-            border: 2px solid #c8e6d2;
+            border: 1px solid var(--line);
             border-radius: 18px; padding: 28px 24px; margin-bottom: 14px;
             box-shadow: 0 2px 12px rgba(6,199,85,0.08);
         }
-        .ltv-card .sec-label { color: #06C755; font-weight: bold; text-align: center; margin-bottom: 16px; }
+        .ltv-card .sec-label { color: var(--brand); font-weight: bold; text-align: center; margin-bottom: 16px; }
         .ltv-hero { display: flex; align-items: baseline; gap: 4px; justify-content: center; margin-bottom: 6px; }
-        .ltv-hero .yen { font-size: 26px; font-weight: 900; color: #06C755; }
-        .ltv-hero .num { font-size: 62px; font-weight: 900; color: #06C755; line-height: 1; }
-        .ltv-sub { text-align: center; font-size: 13px; color: #888; margin-bottom: 22px; }
+        .ltv-hero .yen { font-size: 26px; font-weight: 900; color: var(--brand); }
+        .ltv-hero .num { font-size: 62px; font-weight: 900; color: var(--brand); line-height: 1; }
+        .ltv-sub { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 22px; }
 
         .ltv-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
         .ltv-box { background: #F2F7F4; border-radius: 12px; padding: 14px 10px; text-align: center; }
-        .ltv-box .lbl { font-size: 11px; color: #aaa; margin-bottom: 6px; }
+        .ltv-box .lbl { font-size: .8125rem; color: var(--muted); margin-bottom: 6px; }
         .ltv-box .val { font-size: 19px; font-weight: 900; color: #1a1a1a; }
-        .ltv-box .val.accent { color: #06C755; }
+        .ltv-box .val.accent { color: var(--brand); }
 
         /* ── 安定化チャート ── */
         .stable-card {
             background: #fff;
-            border: 2px solid #c8e6d2;
+            border: 1px solid var(--line);
             border-radius: 18px; padding: 28px 24px; margin-bottom: 14px;
             box-shadow: 0 2px 12px rgba(6,199,85,0.08);
         }
-        .stable-card .sec-label { color: #06C755; font-weight: bold; font-size: 13px; margin-bottom: 4px; }
-        .stable-card .sec-sub { font-size: 12px; color: #aaa; margin-bottom: 20px; }
+        .stable-card .sec-label { color: var(--brand); font-weight: bold; margin-bottom: 4px; }
+        .stable-card .sec-sub { font-size: .875rem; color: var(--muted); margin-bottom: 12px; }
         .chart-wrap { width: 100%; overflow-x: auto; }
         .chart-svg { width: 100%; min-width: 300px; }
 
@@ -223,9 +246,9 @@
             text-align: center; margin-top: 20px;
             padding: 20px; background: #F2F7F4; border-radius: 14px;
         }
-        .stable-hero .lbl { font-size: 13px; color: #888; margin-bottom: 6px; }
-        .stable-hero .val { font-size: 46px; font-weight: 900; color: #06C755; line-height: 1; }
-        .stable-hero .sub { font-size: 13px; color: #aaa; margin-top: 6px; }
+        .stable-hero .lbl { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+        .stable-hero .val { font-size: 46px; font-weight: 900; color: var(--brand); line-height: 1; overflow-wrap: anywhere; }
+        .stable-hero .sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
 
         /* ── ベンチマーク ── */
 
@@ -243,12 +266,12 @@
         .compare-side.current { background: #FFF5F5; border: 1.5px solid #FEB2B2; }
         .compare-side.ideal   { background: #F2F7F4; border: 1.5px solid #c8e6d2; }
         .cmp-lbl { font-size: 11px; font-weight: bold; letter-spacing: 1px; margin-bottom: 8px; }
-        .cmp-lbl.c-red   { color: #E53E3E; }
-        .cmp-lbl.c-green { color: #06C755; }
+        .cmp-lbl.c-red   { color: #9d3636; }
+        .cmp-lbl.c-green { color: var(--brand); }
         .cmp-pct { font-size: 46px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
-        .cmp-pct.c-red   { color: #E53E3E; }
-        .cmp-pct.c-green { color: #06C755; }
-        .cmp-sub { font-size: 12px; color: #888; }
+        .cmp-pct.c-red   { color: #9d3636; }
+        .cmp-pct.c-green { color: var(--brand); }
+        .cmp-sub { font-size: .8125rem; color: var(--muted); }
         .cmp-sub b { color: #1a1a1a; }
         .compare-arrow { text-align: center; font-size: 20px; color: #ddd; }
         .loss-box-wrap {
@@ -271,49 +294,57 @@
             font-size: 11px; font-weight: bold; letter-spacing: 2px;
             border-radius: 20px; padding: 4px 14px; margin-bottom: 12px;
         }
-        .risk-hero-main { font-size: 20px; font-weight: 900; color: #E53E3E; margin-bottom: 6px; line-height: 1.4; }
-        .risk-hero-sub { font-size: 13px; color: #888; }
+        .risk-hero-main { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 6px; line-height: 1.4; }
+        .risk-hero-sub { font-size: 13px; color: var(--muted); }
 
         /* ── 月間機会損失 ── */
         .risk-monthly {
             background: #FFF5F5; border: 1.5px solid #FEB2B2;
             border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px;
         }
-        .risk-monthly-lbl { font-size: 12px; color: #E53E3E; font-weight: bold; margin-bottom: 8px; }
+        .risk-monthly-lbl { font-size: .8125rem; color: #9d3636; font-weight: bold; margin-bottom: 8px; }
         .risk-monthly-val { font-size: clamp(26px, 7vw, 52px); font-weight: 900; color: #264536; line-height: 1.12; margin-bottom: 6px; overflow-wrap: anywhere; }
-        .risk-monthly-sub { font-size: 13px; color: #888; }
+        .risk-monthly-sub { font-size: 13px; color: var(--muted); }
 
         /* ── 累積タイムライン ── */
         .timeline-title { font-size: 13px; color: #555; font-weight: bold; margin-bottom: 10px; }
         .timeline-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 22px; }
         .timeline-item { border-radius: 12px; padding: 14px 8px; text-align: center; }
-        .timeline-item .t-lbl { font-size: 10px; color: #aaa; margin-bottom: 6px; }
+        .timeline-item .t-lbl { font-size: .8125rem; color: #735252; margin-bottom: 6px; }
         .timeline-item .t-val { font-size: 17px; font-weight: 900; overflow-wrap: anywhere; }
-        .tl-1 { background: #FFF5F5; } .tl-1 .t-val { color: #E88080; }
-        .tl-2 { background: #FFE8E8; } .tl-2 .t-val { color: #E06060; }
-        .tl-3 { background: #FFD5D5; } .tl-3 .t-val { color: #D84040; }
-        .tl-4 { background: #FFC0C0; } .tl-4 .t-val { color: #C82020; }
+        .tl-1 { background: #fff5f5; } .tl-2 { background: #ffecec; }
+        .tl-3 { background: #ffe0e0; } .tl-4 { background: #ffd7d7; }
+        .timeline-item .t-val { color: #832c2c; }
 
         /* ── ポジティブCTA ── */
         .risk-divider { border: none; border-top: 1.5px solid #fee; margin: 20px 0; }
         .gain-box {
             background: linear-gradient(135deg, #F2F7F4, #E8F5EE);
-            border: 2px solid #06C755; border-radius: 14px; padding: 20px; text-align: center;
+            border: 1px solid var(--line); border-radius: 14px; padding: 20px; text-align: center;
         }
-        .gain-lbl { font-size: 13px; color: #06C755; font-weight: bold; margin-bottom: 8px; }
+        .gain-lbl { font-size: 13px; color: var(--brand); font-weight: bold; margin-bottom: 8px; }
         .gain-val { font-size: clamp(23px, 6vw, 42px); font-weight: 900; color: #175442; line-height: 1.12; margin-bottom: 4px; overflow-wrap: anywhere; }
-        .gain-sub { font-size: 12px; color: #888; }
+        .gain-sub { font-size: .8125rem; color: var(--muted); }
 
-        footer { text-align: center; padding: 20px 0 8px; font-size: 11px; color: #ccc; }
+        footer { text-align: center; padding: 20px 0 8px; font-size: .8125rem; color: var(--muted); }
         #store-analytics { color: #43504b; padding: 14px 4px; font-size: .875rem; line-height: 1.65; }
         #store-analytics button { margin: 6px 8px 0 0; padding: 6px 10px; font: inherit; }
         #retention-reservation-guide { display: inline-flex; align-items: center; min-height: 44px; }
 
-        @media (max-width: 600px) {
-            header h1 { font-size: 21px; }
+        @media (max-width: 680px) {
+            body { padding-inline: 12px; }
+            header { padding-top: 12px; padding-bottom: 14px; }
+            .masthead { padding-bottom: 11px; }
+            .hero { grid-template-columns: 1fr; gap: 18px; padding: 19px; border-radius: 16px; }
+            .hero h1 { max-width: 17em; text-wrap: pretty; }
+            .hero p { margin-top: 9px; }
+            .hero-nav a { min-height: 54px; padding-block: 6px; }
+            .rate-grid { grid-template-columns: 1fr; }
             .big-pct { font-size: 60px; }
             .ltv-hero .num { min-width: 0; overflow-wrap: anywhere; font-size: clamp(28px, 7vw, 46px); }
             .stable-hero .val { font-size: 34px; }
+            .chart-svg { min-width: 520px; }
+            .timeline-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
             .ltv-row, .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .ltv-box .val { overflow-wrap: anywhere; }
             .ltv-params { grid-template-columns: 1fr; }
@@ -322,24 +353,41 @@
             .compare-side { padding: 12px 7px; overflow-wrap: anywhere; }
             .cmp-pct { font-size: clamp(23px, 6vw, 36px); }
         }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; }
+        }
     </style>
 </head>
 <body>
 <div class="container">
 
     <header>
-        <div class="tag">FAN RETENTION SIMULATOR</div>
-        <h1>飲食店 ファン定着シミュレーター</h1>
-        <p>お店の来店人数と客単価を使い、2回目の来店率が変わったら売上の見込みがどう動くかを試算します。</p>
-        <a class="next-visit-link" href="#customer-value" data-store-customer-value>客単価・来店回数から、常連1人の売上を試算する</a>
+        <div class="masthead"><strong>UP TENPO</strong><span>飲食店の売上試算</span></div>
+        <div class="hero">
+            <div>
+                <h1>再来店が増えると、<wbr>売上はどう変わる？</h1>
+                <p>お店の数字を入れると、その場で試算が変わります。</p>
+            </div>
+            <nav class="hero-nav" aria-label="試算を選ぶ">
+                <a href="#repeat-visit-start">
+                    <strong>目標の再来店人数を出す</strong><small>来店者数と再来店率から</small><span class="arrow" aria-hidden="true">↓</span>
+                </a>
+                <a href="#customer-value" data-store-customer-value>
+                    <strong>常連1人の売上を試算する</strong><small>客単価と来店回数から</small><span class="arrow" aria-hidden="true">↓</span>
+                </a>
+            </nav>
+        </div>
     </header>
 
+    <main>
     <section class="card" aria-labelledby="repeat-visit-start">
-        <h2 class="card-title" id="repeat-visit-start"><span>01</span>目標の再来店率に必要な人数</h2>
+        <h2 class="card-title" id="repeat-visit-start">目標の再来店率に必要な人数</h2>
         <div class="input-row">
             <label for="firstVisit">月間の初回来店者数</label>
-            <input type="number" id="firstVisit" class="num-input w-md" value="100" min="1" max="99999" step="1">
-            <span class="unit">人 / 月</span>
+            <div class="field-with-unit">
+                <input type="number" id="firstVisit" class="num-input w-md" value="100" min="1" max="99999" step="1" inputmode="numeric">
+                <span class="unit">人</span>
+            </div>
         </div>
         <p class="quick-help">初回来店から30日以内に2回目の来店があった割合を使います。初期値は試算例です。</p>
         <details class="inline-calculator" id="observed-return" hidden>
@@ -355,13 +403,14 @@
                 <p id="observed-return-status" class="quick-help" role="status"></p>
             </form>
         </details>
+        <div class="rate-grid">
         <div class="slider-card">
             <div class="slider-top">
                 <label class="slider-name" for="s2">現在の2回目来店率</label>
                 <div class="slider-pct color-low" id="pct2">20%</div>
             </div>
-            <input type="range" id="s2" class="tr-low" min="0" max="100" value="20" step="0.1">
-            <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <input type="range" id="s2" min="0" max="100" value="20" step="0.1">
+            <div class="slider-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
             <div class="slider-result">初回 <b id="n1">100</b>人 → 2回目来店：<b id="n2">20</b>人</div>
         </div>
         <div class="slider-card">
@@ -369,8 +418,9 @@
                 <label class="slider-name" for="s2ideal">目標の2回目来店率</label>
                 <div class="slider-pct color-high" id="quick-target-percent">40%</div>
             </div>
-            <input type="range" id="s2ideal" class="tr-high" min="0" max="100" value="40" step="1">
-            <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <input type="range" id="s2ideal" min="0" max="100" value="40" step="1">
+            <div class="slider-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+        </div>
         </div>
         <p class="repeat-visit-target" id="repeat-visit-target" role="status" hidden></p>
         <div class="quick-actions">
@@ -383,76 +433,91 @@
         </aside>
     </section>
 
-    <div class="card" id="detailed-forecast">
-        <div class="card-title"><span>02</span>3回目以降の来店率を設定</div>
-
+    <section class="card" id="detailed-forecast" aria-labelledby="detailed-title">
+        <h2 class="card-title" id="detailed-title">3回目以降の来店率を設定</h2>
+        <div class="rate-grid">
         <div class="slider-card">
             <div class="slider-top">
-                <div class="slider-name"><span class="badge">3</span>回目 来店率</div>
+                <label class="slider-name" for="s3">3回目の来店率</label>
                 <div class="slider-pct color-mid" id="pct3">25%</div>
             </div>
             <div class="slider-hint">2回目に来店した方のうち、3回目に来店した割合。</div>
-            <input type="range" id="s3" class="tr-mid" min="0" max="80" value="25" step="1">
+            <input type="range" id="s3" min="0" max="80" value="25" step="1">
             <div class="slider-scale"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span></div>
             <div class="slider-result">2回目 <b id="n2b">20</b>人 → 3回目来店：<b id="n3">5</b>人</div>
         </div>
 
         <div class="slider-card">
             <div class="slider-top">
-                <div class="slider-name"><span class="badge">4</span>回目 来店率（定着）</div>
+                <label class="slider-name" for="s4">4回目の来店率（定着）</label>
                 <div class="slider-pct color-high" id="pct4">60%</div>
             </div>
             <div class="slider-hint">この試算では4回目の来店を定着とし、その後の売上を見積もります。</div>
-            <input type="range" id="s4" class="tr-high" min="0" max="100" value="60" step="1">
+            <input type="range" id="s4" min="0" max="100" value="60" step="1">
             <div class="slider-scale"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
             <div class="slider-result">3回目 <b id="n3b">5</b>人 → ファン（定着）：<b id="n4">3</b>人</div>
         </div>
-    </div>
+        </div>
+    </section>
 
     <!-- STEP 3 -->
     <section class="card" id="customer-value" aria-labelledby="customer-value-title">
-        <h2 class="card-title" id="customer-value-title"><span>03</span>常連1人が支える売上を試算する</h2>
-        <p class="quick-help">まず、客単価、月に来る回数、通い続ける期間をお店の数字に変えてください。初期値は試算例です。</p>
+        <h2 class="card-title" id="customer-value-title">常連1人の売上を試算</h2>
+        <p class="quick-help">初期値は入力例です。お店の数字に変えてみてください。</p>
         <div class="ltv-params">
             <div class="ltv-param-box">
                 <label class="ltv-param-label" for="unitPrice">客単価（1回あたり）</label>
-                <div class="ltv-param-val">
-                    <span style="font-size:17px;color:#06C755;font-weight:900;">¥</span>
-                    <input type="number" id="unitPrice"
-                        style="width:115px;font-size:22px;font-weight:900;background:transparent;border:none;border-bottom:2px solid #c8e6d2;border-radius:0;padding:3px 0;color:#1a1a1a;outline:none;"
-                        value="2500" min="100" max="100000" step="100">
+                <div class="field-with-unit">
+                    <input type="number" id="unitPrice" class="num-input w-md" inputmode="numeric"
+                        value="2500" min="100" max="100000" step="1" required aria-describedby="customer-price-error">
+                    <span class="unit">円</span>
                 </div>
-                <div class="ltv-param-hint">売上を来店人数で割った、お店の1人あたりの額。</div>
+                <p class="customer-price-error" id="customer-price-error"></p>
             </div>
             <div class="ltv-param-box">
-                <label class="ltv-param-label" for="sFreq">ファンの月間来店頻度</label>
-                <div class="ltv-param-val"><span id="freqVal">2</span><span class="small">回 / 月</span></div>
-                <input type="range" id="sFreq" class="tr-line" min="1" max="8" value="2" step="0.5" style="margin-top:8px;">
-                <div class="ltv-param-hint">定着後の平均来店頻度</div>
+                <div class="range-heading">
+                    <label class="ltv-param-label" for="sFreq">月の来店回数</label>
+                    <span class="ltv-param-val" aria-hidden="true"><span id="freqVal">2</span><span class="small">回</span></span>
+                </div>
+                <input type="range" id="sFreq" min="1" max="8" value="2" step="0.5">
             </div>
             <div class="ltv-param-box">
-                <label class="ltv-param-label" for="sDur">平均 継続期間</label>
-                <div class="ltv-param-val"><span id="durVal">24</span><span class="small">ヶ月</span></div>
-                <input type="range" id="sDur" class="tr-line" min="6" max="60" value="24" step="6" style="margin-top:8px;">
-                <div class="ltv-param-hint">ファンが通い続ける期間</div>
+                <div class="range-heading">
+                    <label class="ltv-param-label" for="sDur">通い続ける期間</label>
+                    <span class="ltv-param-val" aria-hidden="true"><span id="durVal">24</span><span class="small">か月</span></span>
+                </div>
+                <input type="range" id="sDur" min="6" max="60" value="24" step="6">
             </div>
         </div>
-        <p class="repeat-visit-target" id="customer-value-result" role="status">常連1人につき、月の売上は5,000円、24か月の売上は120,000円。</p>
-        <p class="quick-help">売上の試算です。お店に残る額を考えるときは、食材など来店に伴う費用も差し引いてください。</p>
+        <div class="customer-result" id="customer-value-figures">
+            <p class="customer-result-header">常連1人あたりの売上見込み</p>
+            <dl class="customer-figures">
+                <div class="customer-figure">
+                    <dt>月あたり</dt>
+                    <dd><span id="customer-value-monthly">5,000</span><small>円</small></dd>
+                </div>
+                <div class="customer-figure">
+                    <dt><span id="customer-value-duration">24</span>か月の合計</dt>
+                    <dd><span id="customer-value-total">120,000</span><small>円</small></dd>
+                </div>
+            </dl>
+        </div>
+        <p class="visually-hidden" id="customer-value-result" role="status">常連1人につき、月の売上は5,000円、24か月の売上は120,000円。</p>
+        <p class="quick-help">食材費などを差し引く前の売上の目安です。</p>
         <div class="target-trial customer-value-trial">
-            <h3>次の来店につながる告知を1本作る</h3>
-            <p class="quick-help">【PR】季節の一品や週末限定メニューを、お店の写真から動画・画像にできます。</p>
-            <p class="quick-help">初めての方は、紹介リンクからブラウザで登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。</p>
+            <h3>次の来店につながる告知を作る</h3>
+            <p class="quick-help">【PR】カッテニなら、お店の写真から季節メニューの告知画像や動画を作れます。</p>
+            <p class="trial-terms" id="customer-trial-terms">初めての方は、紹介リンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、体験中に解約しない場合はプランの料金がかかります。</p>
             <div class="customer-value-actions">
-                <a class="trial-link" id="retention-customer-value-trial" href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a>
-                <a class="next-visit-link" href="#next-visit">次の来店を促す投稿の例を見る</a>
+                <a class="trial-link" id="retention-customer-value-trial" href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow" aria-describedby="customer-trial-terms">カッテニを14日間無料で試す</a>
+                <a class="next-visit-link" href="#next-visit">再来店を促す投稿例を見る</a>
             </div>
         </div>
     </section>
 
     <!-- STEP 4 ファネル -->
     <div class="card">
-        <div class="card-title"><span>04</span>来店ファネル（視覚化）</div>
+        <h2 class="card-title">来店回数ごとの人数</h2>
         <div class="funnel-wrap" id="funnel"></div>
     </div>
 
@@ -478,6 +543,7 @@
         </div>
     </div>
 
+    <div id="revenue-outlook">
     <!-- LTV -->
     <div class="ltv-card">
         <div class="sec-label">ファン1人あたりの顧客生涯価値（LTV）</div>
@@ -506,8 +572,8 @@
     <div class="stable-card">
         <div class="sec-label">売上安定化シミュレーション（12ヶ月）</div>
         <div class="sec-sub">ファンが積み重なるほど、毎月の売上基盤が育っていきます</div>
-        <div class="chart-wrap">
-            <svg class="chart-svg" id="chartSvg" viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="chart-wrap" tabindex="0" role="region" aria-label="月別の売上グラフ">
+            <svg class="chart-svg" id="chartSvg" role="img" viewBox="0 0 820 220" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <div class="stable-hero">
             <div class="lbl">安定後の月次ファン売上（<span id="durLabel">24</span>ヶ月目以降）</div>
@@ -561,13 +627,17 @@
         </div>
         <a class="next-visit-link" href="#next-visit">試算の次に、再来店を促す投稿を1本作る</a>
     </div>
+    </div>
 
     <section class="card next-card" id="next-visit" aria-labelledby="next-visit-title">
         <h2 id="next-visit-title">もう一度来たくなる理由を、写真1枚で伝える</h2>
         <ol>
-            <li>初めて来た方によく注文される一品を選び、写真を1枚用意します。</li>
-            <li>「来週からは、いつもの［定番メニュー］に［季節の一品］を合わせてお楽しみいただけます」のように、次に来る楽しみと時期を一緒に伝えます。</li>
-            <li>案内の前後で初めて来たお客さまを分け、各グループで「初回来店から30日以内に戻った割合」を記録します。20人中5人が戻った場合は25%です。30日経過後に同じ条件で比較できます。</li>
+            <li><strong>一品選ぶ</strong>初めて来た方によく注文される一品の写真を用意します。</li>
+            <li>
+                <strong>いつ来ると楽しめるか伝える</strong>
+                <blockquote>来週から、人気の定番メニューに季節の一品を合わせてお楽しみいただけます。</blockquote>
+            </li>
+            <li><strong>30日後に再来店率を比べる</strong>投稿の前後で初来店のお客さまを分け、初回来店から30日以内に戻った割合を計算します。20人中5人なら25%です。</li>
         </ol>
         <p>体験中は、お店の写真で投稿を1本作り、作成にかかった時間と公開できたかを確認します。再来店の割合は、初回来店から30日経ったお客さまの分を後日集計します。</p>
         <p>【PR】カッテニでお店の写真を使って、この告知の下書きを作れます。初めての方は下のリンクをブラウザで開いて登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。登録前に「14日間無料」の表示と体験後の支払額をご確認ください。</p>
@@ -611,6 +681,7 @@
         <p><a href="./#quick-cost-title">飲食店の無料経営診断で、費用と利益を確認する</a></p>
     </section>
 
+    </main>
     <footer>
         入力値から試算した売上です。定着した月から来店が続く想定で、来店までの時間差や原価などの費用は含みません。<br>
         LTV計算式：客単価 × 月間来店頻度 × 継続月数
@@ -636,10 +707,10 @@
     const elS2ideal = document.getElementById('s2ideal');
 
     const FUNNEL_COLORS = [
-        { bg: '#E8F8EF', border: '#a8dbb8', text: '#2d8050' },
-        { bg: '#C8EDD7', border: '#7acc9a', text: '#1e6e40' },
-        { bg: '#8ED9A8', border: '#40b86a', text: '#fff'    },
-        { bg: '#06C755', border: '#04a344', text: '#fff'    },
+        { bg: '#e7f1e7', border: '#c1d9c6' },
+        { bg: '#b9d9c5', border: '#92bba7' },
+        { bg: '#6aab90', border: '#58957c' },
+        { bg: '#185442', border: '#185442' },
     ];
 
     function r1(n) { return Math.round(n * 10) / 10; }
@@ -659,17 +730,6 @@
         return total;
     }
     function colorCls(v, lo, hi) { return v < lo ? 'color-low' : v < hi ? 'color-mid' : 'color-high'; }
-    function trackCls(v, lo, hi) { return v < lo ? 'tr-low'    : v < hi ? 'tr-mid'    : 'tr-high'; }
-
-    function setSlider(el, v, min, max, lo, hi) {
-        const pct = ((v - min) / (max - min) * 100).toFixed(1);
-        const color = v < lo ? '#FC8181' : v < hi ? '#F6AD55' : '#06C755';
-        el.style.background = `linear-gradient(to right, ${color} ${pct}%, #e0e0e0 ${pct}%)`;
-    }
-    function setLineSlider(el, v, min, max) {
-        const pct = ((v - min) / (max - min) * 100).toFixed(1);
-        el.style.background = `linear-gradient(to right, #06C755 ${pct}%, #e0e0e0 ${pct}%)`;
-    }
 
     function buildFunnel(steps, rates) {
         const wrap = document.getElementById('funnel');
@@ -683,19 +743,14 @@
             row.innerHTML =
                 `<div class="funnel-lbl">${step.label}</div>
                  <div class="funnel-bar-cell">
-                   <div class="funnel-bar" style="width:${pct}%;background:${c.bg};border:2px solid ${c.border};color:${c.text};">
-                     ${step.count > 0 ? r1(step.count)+'人' : ''}
-                   </div>
+                   <div class="funnel-bar" aria-hidden="true" style="width:${pct}%;background:${c.bg};border:1px solid ${c.border};"></div>
                  </div>
-                 <div class="funnel-count" style="color:${c.border}">${r1(step.count)}人</div>`;
+                 <div class="funnel-count">${r1(step.count)}人</div>`;
             wrap.appendChild(row);
             if (i < steps.length - 1) {
                 const conn = document.createElement('div');
                 conn.className = 'funnel-conn';
-                conn.innerHTML =
-                    `<div></div>
-                     <div style="font-size:11px;color:#ccc;padding-left:6px;">↓ ${rates[i]}% が再来店</div>
-                     <div></div>`;
+                conn.innerHTML = `<p>↓ ${rates[i]}% が再来店</p>`;
                 wrap.appendChild(conn);
             }
         });
@@ -712,6 +767,7 @@
         const data = [];
         for (let m=1; m<=months; m++)
             data.push(Math.min(m, dur) * newLoyalPerMonth * unitPrice * freq);
+        svg.setAttribute('aria-label', data.map((amount, index) => `${index + 1}か月目 ${Math.round(amount).toLocaleString('ja-JP')}円`).join('、'));
         const maxVal = Math.max(...data, 1);
 
         // 安定ライン
@@ -728,7 +784,7 @@
             const lt = document.createElementNS(ns,'text');
             lt.setAttribute('x', W-pR-2); lt.setAttribute('y', ly-4);
             lt.setAttribute('text-anchor','end');
-            lt.setAttribute('font-size','9'); lt.setAttribute('fill','#06C755');
+            lt.setAttribute('font-size','12'); lt.setAttribute('fill','#185442');
             lt.setAttribute('opacity','0.7');
             lt.textContent = '安定売上ライン';
             svg.appendChild(lt);
@@ -746,15 +802,15 @@
             rect.setAttribute('x', bx); rect.setAttribute('y', by);
             rect.setAttribute('width', bw); rect.setAttribute('height', bh);
             rect.setAttribute('rx','5'); rect.setAttribute('ry','5');
-            rect.setAttribute('fill', `rgba(6,199,85,${opacity})`);
+            rect.setAttribute('fill', `rgba(24,84,66,${opacity})`);
             svg.appendChild(rect);
 
             if (bh > 22) {
                 const txt = document.createElementNS(ns,'text');
                 txt.setAttribute('x', bx+bw/2); txt.setAttribute('y', by-4);
                 txt.setAttribute('text-anchor','middle');
-                txt.setAttribute('font-size','9');
-                txt.setAttribute('fill','#06C755');
+                txt.setAttribute('font-size','12');
+                txt.setAttribute('fill','#185442');
                 txt.setAttribute('font-weight','bold');
                 txt.textContent = fmtYen(val);
                 svg.appendChild(txt);
@@ -763,8 +819,8 @@
             const lbl = document.createElementNS(ns,'text');
             lbl.setAttribute('x', bx+bw/2); lbl.setAttribute('y', pT+cH+16);
             lbl.setAttribute('text-anchor','middle');
-            lbl.setAttribute('font-size','10'); lbl.setAttribute('fill','#bbb');
-            lbl.textContent = (i+1)+'月';
+            lbl.setAttribute('font-size','12'); lbl.setAttribute('fill','#4e665d');
+            lbl.textContent = (i+1)+'か月目';
             svg.appendChild(lbl);
         });
     }
@@ -774,7 +830,9 @@
         const r2    = Number(elS2.value);
         const r3    = parseInt(elS3.value);
         const r4    = parseInt(elS4.value);
-        const price = Math.max(parseInt(elPrice.value)||0, 0);
+        const enteredPrice = Number(elPrice.value);
+        const priceIsValid = Number.isInteger(enteredPrice) && enteredPrice >= 100 && enteredPrice <= 100000;
+        const price = priceIsValid ? enteredPrice : 0;
         const freq  = parseFloat(elFreq.value);
         const dur   = parseInt(elDur.value);
 
@@ -788,13 +846,10 @@
         document.getElementById('pct3').className='slider-pct '+cc3;
         document.getElementById('pct4').textContent=r4+'%';
         document.getElementById('pct4').className='slider-pct '+cc4;
-        setSlider(elS2, r2, 0, 100, 20, 25);
-        setSlider(elS3, r3, 0, 80, 20, 30);
-        setSlider(elS4, r4, 0, 100, 40, 60);
         document.getElementById('freqVal').textContent=freq;
         document.getElementById('durVal').textContent=dur;
-        setLineSlider(elFreq, freq, 1, 8);
-        setLineSlider(elDur,  dur,  6, 60);
+        elFreq.setAttribute('aria-valuetext', `月に${freq}回`);
+        elDur.setAttribute('aria-valuetext', `${dur}か月`);
 
         document.getElementById('n1').textContent=r1(n1);
         document.getElementById('n2').textContent=r1(n2);
@@ -819,9 +874,20 @@
         document.getElementById('s-year').textContent=r1(n4*12);
 
         const ltvPer=price*freq*dur, ltvMonth=ltvPer*n4, ltvYear=ltvPer*n4*12, mPer=price*freq;
-        document.getElementById('customer-value-result').textContent = price > 0
+        document.getElementById('customer-value-figures').hidden = !priceIsValid;
+        document.getElementById('revenue-outlook').hidden = !priceIsValid;
+        elPrice.setAttribute('aria-invalid', String(!priceIsValid));
+        document.getElementById('customer-price-error').textContent = priceIsValid
+            ? ''
+            : '客単価を入力してください。100〜100,000円の整数で入力できます。';
+        document.getElementById('customer-value-monthly').textContent = mPer.toLocaleString('ja-JP');
+        document.getElementById('customer-value-duration').textContent = dur;
+        document.getElementById('customer-value-total').textContent = ltvPer.toLocaleString('ja-JP');
+        const customerResult = document.getElementById('customer-value-result');
+        const resultText = priceIsValid
             ? `常連1人につき、月の売上は${mPer.toLocaleString('ja-JP')}円、${dur}か月の売上は${ltvPer.toLocaleString('ja-JP')}円。`
-            : '1回あたりの客単価を入力すると、常連1人の売上を試算できます。';
+            : '客単価を入力してください。100〜100,000円の整数で入力できます。';
+        if (customerResult.textContent !== resultText) customerResult.textContent = resultText;
         document.getElementById('ltvNum').textContent=Math.round(ltvPer).toLocaleString();
         document.getElementById('ltvCalc').textContent=
             `¥${price.toLocaleString()} × ${freq}回/月 × ${dur}ヶ月 = ${fmtYenFull(ltvPer)}`;
@@ -844,7 +910,6 @@
         document.getElementById('cmp-tgt-pct').textContent  = r2ideal + '%';
         document.getElementById('cmp-cur-fans').textContent = r1(n4);
         document.getElementById('cmp-tgt-fans').textContent = r1(n4ideal);
-        setLineSlider(elS2ideal, r2ideal, 0, 100);
 
         const fanDifference = n4ideal - n4;
         document.getElementById('risk-m-val').textContent = signedYen(fanDifference * mPer);

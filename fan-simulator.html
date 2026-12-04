@@ -54,6 +54,9 @@
         .next-card a.trial-link { color: #fff; }
         .target-trial { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dce8e0; }
         .target-trial .quick-help { margin: 0 0 6px; }
+        .customer-value-trial h3 { margin-bottom: 4px; font-size: 16px; color: #175442; }
+        .customer-value-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+        .customer-value-actions .trial-link { text-align: center; }
 
         /* ── カード共通 ── */
         .card {
@@ -431,7 +434,15 @@
         </div>
         <p class="repeat-visit-target" id="customer-value-result" role="status">常連1人につき、月の売上は5,000円、24か月の売上は120,000円。</p>
         <p class="quick-help">売上の試算です。お店に残る額を考えるときは、食材など来店に伴う費用も差し引いてください。</p>
-        <a class="next-visit-link" href="#next-visit">次の来店を促す投稿の例を見る</a>
+        <div class="target-trial customer-value-trial">
+            <h3>次の来店につながる告知を1本作る</h3>
+            <p class="quick-help">【PR】季節の一品や週末限定メニューを、お店の写真から動画・画像にできます。</p>
+            <p class="quick-help">初めての方は、紹介リンクからブラウザで登録すると14日間無料です。カード登録が必要で、期間内に解約しない場合は選んだプランの料金がかかります。</p>
+            <div class="customer-value-actions">
+                <a class="trial-link" id="retention-customer-value-trial" href="https://katteni-app.com/partner/guide/code?code=QNTEJW7R33" rel="sponsored nofollow">カッテニの14日間無料体験へ</a>
+                <a class="next-visit-link" href="#next-visit">次の来店を促す投稿の例を見る</a>
+            </div>
+        </div>
     </section>
 
     <!-- STEP 4 ファネル -->
@@ -605,7 +616,7 @@
     </section>
 
 </div>
-<script src="/reloop-lp/store-analytics.js?v=20261204-customer-value" defer></script>
+<script src="/reloop-lp/store-analytics.js?v=20261204-customer-value-trial" defer></script>
 <script src="/reloop-lp/katteni-browser-entry.js?v=20261203-trial-copy" defer></script>
 <script>
     const elFirst = document.getElementById('firstVisit');
